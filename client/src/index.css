@@ -1,0 +1,23 @@
+
+/* App-level styles */
+
+#root {
+  min-height: 100vh;
+  width: 100%;
+}
+
+.app {
+  min-height: 100vh;
+  width: 100%;
+}
+
+/* Common page wrapper */
+.page-container {
+  width: 100%;
+  min-height: 100%;
+}
+
+/* Prevent unwanted horizontal scrolling */
+* {
+  box-sizing: border-box;
+}
