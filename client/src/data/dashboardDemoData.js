@@ -1,0 +1,87 @@
+// Temporary dashboard preview data. Remove this module after the dashboard APIs are available.
+const dashboardDemoData = {
+  stats: {
+    totalOrders: 2842,
+    totalOrdersChange: '+15.2%',
+    totalOrderValue: 2856000,
+    orderValueChange: '+16.3%',
+    totalMerchants: 124,
+    merchantsChange: '+8.7%',
+    totalCustomers: 8420,
+    customersChange: '+12.1%',
+  },
+  ordersOverTime: [
+    { date: 'Mon', orders: 120 },
+    { date: 'Tue', orders: 180 },
+    { date: 'Wed', orders: 150 },
+    { date: 'Thu', orders: 240 },
+    { date: 'Fri', orders: 200 },
+    { date: 'Sat', orders: 310 },
+    { date: 'Sun', orders: 280 },
+  ],
+  topMerchants: [
+    { name: 'FreshMart', sales: 642000 },
+    { name: 'TechZone', sales: 518000 },
+    { name: 'StyleHub', sales: 484000 },
+    { name: 'HomeEase', sales: 392000 },
+    { name: 'BookWorld', sales: 291000 },
+  ],
+  orderStatus: [
+    { status: 'Placed', count: 320 },
+    { status: 'Confirmed', count: 280 },
+    { status: 'Delivered', count: 1980 },
+    { status: 'Cancelled', count: 180 },
+    { status: 'Refunded', count: 82 },
+  ],
+  salesByCity: [
+    { city: 'Mumbai', sales: 9.8 },
+    { city: 'Pune', sales: 7.4 },
+    { city: 'Delhi', sales: 5.2 },
+    { city: 'Bengaluru', sales: 4.1 },
+    { city: 'Hyderabad', sales: 3.6 },
+  ],
+  recentOrders: [
+    {
+      id: 'ORD-10245',
+      customerName: 'Rahul Sharma',
+      merchantName: 'FreshMart',
+      date: '11 Dec 2026',
+      amount: 2450,
+      status: 'Delivered',
+    },
+    {
+      id: 'ORD-10244',
+      customerName: 'Priya Patel',
+      merchantName: 'StyleHub',
+      date: '11 Dec 2026',
+      amount: 1890,
+      status: 'Placed',
+    },
+    {
+      id: 'ORD-10243',
+      customerName: 'Amit Verma',
+      merchantName: 'TechZone',
+      date: '10 Dec 2026',
+      amount: 8500,
+      status: 'Confirmed',
+    },
+    {
+      id: 'ORD-10242',
+      customerName: 'Sneha Joshi',
+      merchantName: 'HomeEase',
+      date: '10 Dec 2026',
+      amount: 960,
+      status: 'Cancelled',
+    },
+    {
+      id: 'ORD-10241',
+      customerName: 'Karan Mehta',
+      merchantName: 'BookWorld',
+      date: '09 Dec 2026',
+      amount: 3200,
+      status: 'Refunded',
+    },
+  ],
+};
+
+export default dashboardDemoData;

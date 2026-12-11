@@ -1,0 +1,774 @@
+
+/* Main Merchant Page */
+
+.merchant-page {
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+  box-sizing: border-box;
+  padding: 20px 24px 28px;
+  background: #f8f2ff;
+  color: #292333;
+  font-family: Arial, sans-serif;
+}
+
+/* Header */
+
+.merchant-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.merchant-header h1 {
+  font-size: 24px;
+  font-weight: 700;
+  color: #282135;
+  margin-bottom: 5px;
+}
+
+.merchant-header p {
+  font-size: 12px;
+  color: #898292;
+  margin: 0;
+}
+
+/* Add Merchant Button */
+
+.add-merchant-btn {
+  background: #6426bd;
+  color: #fff;
+  border: none;
+  border-radius: 7px;
+  padding: 10px 16px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 3px 7px rgba(91, 25, 170, 0.18);
+}
+
+.add-merchant-btn:hover {
+  background: #50169e;
+}
+
+/* Statistics */
+
+.merchant-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.merchant-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  min-height: 76px;
+  background: #fff;
+  border: 1px solid #eee8f4;
+  border-radius: 10px;
+  box-shadow: 0 2px 7px rgba(40, 10, 70, 0.025);
+}
+
+.merchant-stat-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.merchant-stat-info span {
+  font-size: 13px;
+  color: #85808d;
+}
+
+.merchant-stat-info h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  color: #211a2c;
+}
+
+.merchant-stat-info strong {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  color: #211a2c;
+}
+
+.merchant-stat-icon {
+  width: 35px;
+  height: 35px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: #f3eaff;
+  color: #7029c5;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+}
+
+/* Merchant Directory */
+
+.merchant-directory {
+  width: 100%;
+  min-width: 0;
+}
+
+.directory-heading {
+  margin-bottom: 12px;
+}
+
+.directory-heading h3 {
+  font-size: 15px;
+  font-weight: 700;
+  color: #30283b;
+  margin: 0;
+}
+
+/* Search and Filters */
+
+.merchant-filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+.merchant-search {
+  flex: 1;
+  min-width: 150px;
+  height: 38px;
+
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  background: #fff;
+  border: 1px solid #eae4f0;
+  border-radius: 7px;
+  padding: 0 12px;
+  box-sizing: border-box;
+}
+
+.merchant-search span {
+  color: #81798c;
+  font-size: 17px;
+}
+
+.merchant-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 11px;
+  color: #393342;
+}
+
+.merchant-search input::placeholder {
+  color: #9993a0;
+}
+
+.merchant-filters select {
+  height: 38px;
+  min-width: 95px;
+  padding: 0 30px 0 10px;
+  box-sizing: border-box;
+
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23655b70' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  border: 1px solid #eae4f0;
+  border-radius: 7px;
+
+  color: #494252;
+  font-size: 11px;
+  outline: none;
+  cursor: pointer;
+}
+
+.merchant-filters select:focus,
+.merchant-search:focus-within {
+  border-color: #9a69d7;
+}
+
+.filter-reset {
+  width: 36px;
+  height: 38px;
+  flex-shrink: 0;
+  border: 1px solid #eae4f0;
+  background: #fff;
+  border-radius: 7px;
+  color: #655b70;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* Merchant Table */
+
+.merchant-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  background: #fff;
+  border: 1px solid #eee8f5;
+  border-radius: 10px;
+}
+
+.merchant-table {
+  width: 100%;
+  min-width: 820px;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.merchant-table thead {
+  background: #fff;
+}
+
+.merchant-table th {
+  padding: 12px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #393342;
+  border-bottom: 1px solid #eeeaf2;
+  white-space: nowrap;
+}
+
+.merchant-table td {
+  height: 48px;
+  padding: 8px 10px;
+  font-size: 11px;
+  color: #706a78;
+  border-bottom: 1px solid #f0ecf3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.merchant-table th:nth-child(1),
+.merchant-table td:nth-child(1) {
+  width: 44px;
+  text-align: center;
+}
+
+.merchant-table th:nth-child(2),
+.merchant-table td:nth-child(2) {
+  width: 150px;
+}
+
+.merchant-table th:nth-child(3),
+.merchant-table td:nth-child(3) {
+  width: 130px;
+}
+
+.merchant-table th:nth-child(4),
+.merchant-table td:nth-child(4) {
+  width: 125px;
+}
+
+.merchant-table th:nth-child(5),
+.merchant-table td:nth-child(5) {
+  width: 100px;
+}
+
+.merchant-table th:nth-child(6),
+.merchant-table td:nth-child(6) {
+  width: 92px;
+}
+
+.merchant-table th:nth-child(7),
+.merchant-table td:nth-child(7) {
+  width: 90px;
+}
+
+.merchant-table th:nth-child(8),
+.merchant-table td:nth-child(8) {
+  width: 82px;
+  text-align: center;
+}
+
+.merchant-table tbody tr:hover {
+  background: #fcfaff;
+}
+
+.merchant-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.merchant-table input[type="checkbox"] {
+  width: 13px;
+  height: 13px;
+  accent-color: #6928bc;
+  cursor: pointer;
+}
+
+.business-name {
+  font-weight: 600;
+  color: #302a38 !important;
+}
+
+/* Status Badges */
+
+.status-badge {
+  display: inline-block;
+  padding: 5px 11px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.status-badge.active {
+  background: #e2f8e9;
+  color: #24904b;
+}
+
+.status-badge.inactive {
+  background: #ffe7e5;
+  color: #d34b44;
+}
+
+/* Edit and Delete */
+
+.merchant-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.merchant-actions button {
+  width: 25px;
+  height: 25px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: 0.2s;
+}
+
+.edit-btn {
+  background: #f3eaff;
+  color: #6323a9;
+}
+
+.delete-btn {
+  background: #ffe9e8;
+  color: #c94747;
+}
+
+.edit-btn:hover {
+  background: #e5d3ff;
+}
+
+.delete-btn:hover {
+  background: #ffd5d2;
+}
+
+/* Empty State */
+
+.empty-message {
+  text-align: center !important;
+  padding: 30px !important;
+  color: #888 !important;
+}
+
+/* Pagination */
+
+.merchant-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 2px 4px;
+}
+
+.merchant-pagination > span {
+  font-size: 10px;
+  color: #81798b;
+}
+
+.pagination-buttons {
+  display: flex;
+  gap: 6px;
+}
+
+.pagination-buttons button {
+  min-width: 29px;
+  height: 29px;
+  border: 1px solid #eee8f5;
+  border-radius: 5px;
+  background: #fff;
+  color: #494252;
+  cursor: pointer;
+}
+
+.pagination-buttons button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pagination-buttons .current-page {
+  background: #7029c5;
+  color: #fff;
+  border-color: #7029c5;
+}
+
+/* Responsive */
+
+@media (max-width: 1000px) {
+  .merchant-page {
+    padding: 16px 16px 24px;
+  }
+
+  .merchant-filters {
+    flex-wrap: wrap;
+  }
+
+  .merchant-search {
+    flex-basis: 100%;
+  }
+}
+
+@media (max-width: 650px) {
+  .merchant-page {
+    padding: 14px 10px 20px;
+  }
+
+  .merchant-header {
+    align-items: flex-start;
+  }
+
+  .merchant-header h1 {
+    font-size: 21px;
+  }
+
+  .add-merchant-btn {
+    padding: 9px 11px;
+  }
+
+  .merchant-stats {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .merchant-stat-card {
+    min-height: 75px;
+  }
+
+  .merchant-filters select {
+    flex: 1;
+    min-width: 80px;
+  }
+
+  .merchant-pagination {
+    flex-wrap: wrap;
+  }
+}
+
+/* Error and modal layout */
+
+.merchant-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid #ffd0cc;
+  border-radius: 7px;
+  background: #fff4f3;
+  color: #b9433d;
+  font-size: 11px;
+}
+
+.merchant-error button {
+  border: none;
+  background: transparent;
+  color: #7029c5;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.merchant-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(31, 23, 40, 0.38);
+  backdrop-filter: blur(3px);
+}
+
+.merchant-modal {
+  width: min(620px, 100%);
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid #eee8f4;
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(40, 10, 70, 0.22);
+  box-sizing: border-box;
+}
+
+.merchant-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid #eeeaf2;
+}
+
+.merchant-modal-header h2 {
+  margin: 0 0 4px;
+  color: #282135;
+  font-size: 20px;
+}
+
+.merchant-modal-header p {
+  margin: 0;
+  color: #898292;
+  font-size: 12px;
+}
+
+.modal-close {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 7px;
+  background: #f7f3fa;
+  color: #655b70;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.merchant-modal form {
+  padding: 20px;
+}
+
+.merchant-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.form-group label {
+  color: #393342;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  height: 38px;
+  box-sizing: border-box;
+  border: 1px solid #eae4f0;
+  border-radius: 7px;
+  background: #fff;
+  color: #393342;
+  font-size: 11px;
+  outline: none;
+  padding: 0 10px;
+}
+
+.form-group input::placeholder {
+  color: #9993a0;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: #9a69d7;
+  box-shadow: 0 0 0 3px rgba(112, 41, 197, 0.08);
+}
+
+.merchant-form-error {
+  margin: 14px 0 0;
+  color: #c94747;
+  font-size: 11px;
+}
+
+.merchant-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid #f0ecf3;
+}
+
+.cancel-btn {
+  height: 38px;
+  box-sizing: border-box;
+  border: 1px solid #eae4f0;
+  border-radius: 7px;
+  background: #fff;
+  color: #494252;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 0 14px;
+  cursor: pointer;
+}
+
+.cancel-btn:hover {
+  border-color: #cfc4dc;
+  background: #faf8fc;
+}
+
+.cancel-btn:disabled,
+.modal-close:disabled,
+.add-merchant-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 650px) {
+  .merchant-modal-overlay {
+    align-items: end;
+    padding: 10px;
+  }
+
+  .merchant-modal {
+    max-height: calc(100vh - 20px);
+  }
+
+  .merchant-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .merchant-modal-actions .add-merchant-btn,
+  .merchant-modal-actions .cancel-btn {
+    flex: 1;
+  }
+}
+
+
+/* Delete Confirmation Modal */
+
+.merchant-delete-modal {
+  align-self: center;
+  width: min(420px, 100%);
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  background: #fff;
+  padding: 26px 24px 22px;
+  border: 1px solid #eee8f4;
+  border-radius: 12px;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(40, 10, 70, 0.22);
+  animation: deleteModalShow 0.2s ease;
+}
+
+.delete-modal-icon {
+  width: 55px;
+  height: 55px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  background: #fff0f0;
+  color: #e53935;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.merchant-delete-modal h2 {
+  margin: 0 0 8px;
+  font-size: 21px;
+  color: #241936;
+}
+
+.merchant-delete-modal > p {
+  margin: 0 0 20px;
+  color: #77717f;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.merchant-delete-modal strong {
+  color: #241936;
+}
+
+.confirm-delete-btn {
+  height: 38px;
+  box-sizing: border-box;
+  background: #e53935;
+  color: #fff;
+  border: none;
+  padding: 0 16px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.confirm-delete-btn:hover {
+  background: #c62828;
+}
+
+.confirm-delete-btn:active {
+  transform: scale(0.97);
+}
+
+.confirm-delete-btn:focus-visible,
+.merchant-delete-modal .cancel-btn:focus-visible {
+  outline: 2px solid #7029c5;
+  outline-offset: 2px;
+}
+
+.confirm-delete-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+@media (max-width: 650px) {
+  .merchant-delete-modal {
+    width: 100%;
+    max-height: calc(100vh - 40px);
+    padding: 24px 18px 18px;
+  }
+
+  .merchant-delete-modal .merchant-modal-actions .cancel-btn,
+  .merchant-delete-modal .merchant-modal-actions .confirm-delete-btn {
+    flex: 1;
+  }
+}
+
+@keyframes deleteModalShow {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+

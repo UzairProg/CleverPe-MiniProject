@@ -1,0 +1,116 @@
+.sidebar {
+  width: 250px;
+  height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+
+  background: linear-gradient(
+    180deg,
+    #310064 0%,
+    #41008c 55%,
+    #5700ad 100%
+  );
+
+  padding: 28px 18px;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Logo section */
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 7px;
+  margin-bottom: 38px;
+}
+
+.brand-icon {
+  width: 34px;
+  height: 34px;
+  background: #eee5ff;
+  color: #390078;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 19px;
+  font-weight: 800;
+
+  clip-path: polygon(
+    50% 0%,
+    100% 25%,
+    100% 75%,
+    50% 100%,
+    0% 75%,
+    0% 25%
+  );
+}
+
+.brand-text h2 {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: 0.5px;
+  color: #ffffff;
+}
+
+.brand-text span {
+  font-size: 11px;
+  color: #d7c4f5;
+}
+
+/* Navigation */
+
+.sidebar-navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+
+  padding: 12px 13px;
+  border-radius: 9px;
+
+  color: #e2d5f5;
+  text-decoration: none;
+
+  font-size: 14px;
+  font-weight: 500;
+
+  transition: all 0.2s ease;
+}
+
+.sidebar-link svg {
+  flex-shrink: 0;
+}
+
+/* Hover */
+
+.sidebar-link:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+/* Active menu */
+
+.sidebar-link.active {
+  background: linear-gradient(
+    90deg,
+    #4e12bf,
+    #691fea
+  );
+
+  color: #ffffff;
+  font-weight: 600;
+
+  box-shadow: 0 3px 10px rgba(20, 0, 50, 0.15);
+}

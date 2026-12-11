@@ -1,0 +1,72 @@
+.sbc-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}
+
+.sbc-map {
+  position: relative;
+  width: 100%;
+  max-width: 230px; /* map size inside the card */
+}
+
+.sbc-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+
+/* Marker: the anchor point (left/top) is the exact city location */
+.sbc-marker {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.sbc-pin-wrap,
+.sbc-marker > svg {
+  position: absolute;
+}
+
+/* Pin: tip sits on the location */
+.city-pin-svg {
+  position: absolute;
+  width: calc(16px * var(--scale));
+  height: calc(21px * var(--scale));
+  left: calc(-8px * var(--scale));
+  top: calc(-21px * var(--scale));
+  filter: drop-shadow(0 1px 2px rgba(40, 10, 100, 0.35));
+}
+
+/* Dot: centered on the location */
+.sbc-dot {
+  position: absolute;
+  width: calc(6px * var(--scale));
+  height: calc(6px * var(--scale));
+  left: calc(-3px * var(--scale));
+  top: calc(-3px * var(--scale));
+  border-radius: 50%;
+  background: #3b1a8c;
+  border: 1px solid #fff;
+}
+
+.sbc-label {
+  position: absolute;
+  font-size: 9px;
+  font-weight: 600;
+  color: #1c1330;
+  white-space: nowrap;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.label-right .sbc-label { left: 8px; top: -6px; }
+.label-left .sbc-label { right: 8px; top: -6px; }
+.label-bottom .sbc-label { left: 0; top: 6px; transform: translateX(-50%); }
+.label-top .sbc-label { left: 0; top: -30px; transform: translateX(-50%); }
+
+/* Pins sit above the point, so nudge their side labels up a bit */
+.sbc-marker:has(.city-pin-svg).label-right .sbc-label { left: 9px; top: -16px; }
+.sbc-marker:has(.city-pin-svg).label-left .sbc-label { right: 9px; top: -10px; }

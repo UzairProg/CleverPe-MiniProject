@@ -1,0 +1,207 @@
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.admin-content {
+  color: #302a38;
+  font-size: 14px;
+}
+
+.admin-content .customers-header h1,
+.admin-content .orders-header h1,
+.admin-content .merchant-header h1,
+.admin-content .dashboard-header h1,
+.admin-layout .navbar-title h1 {
+  font-size: 24px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.admin-content .customers-header p,
+.admin-content .orders-header p,
+.admin-content .merchant-header p,
+.admin-content .dashboard-header p,
+.admin-layout .navbar-title p {
+  color: #625a70;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.admin-content .customers-table th,
+.admin-content .orders-table th,
+.admin-content .merchant-table th,
+.admin-content .recent-orders-table th {
+  color: #403748;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.admin-content .customers-table td,
+.admin-content .orders-table td,
+.admin-content .merchant-table td,
+.admin-content .recent-orders-table td {
+  color: #554d60;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.admin-content .customers-search input,
+.admin-content .orders-search input,
+.admin-content .merchant-search input,
+.admin-content .customers-toolbar select,
+.admin-content .orders-toolbar select,
+.admin-content .merchant-filters select {
+  color: #393342;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.admin-content .customers-search input::placeholder,
+.admin-content .orders-search input::placeholder,
+.admin-content .merchant-search input::placeholder {
+  color: #716a7b;
+}
+
+.admin-content .customers-pagination > span,
+.admin-content .orders-pagination,
+.admin-content .merchant-pagination > span {
+  color: #625a70;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.admin-content .customers-stat-card span,
+.admin-content .merchant-stat-info span,
+.admin-content .stat-card-top span {
+  color: #625a70;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.admin-content .customers-stat-card strong,
+.admin-content .merchant-stat-info h2 {
+  font-weight: 750;
+}
+
+.admin-content .dashboard-panel h3 {
+  font-size: 18px;
+  font-weight: 750;
+}
+
+.admin-content .dashboard-panel h4 {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.admin-content .legend li,
+.admin-content .merchant-row,
+.admin-content .recent-orders-table {
+  font-size: 13px;
+}
+
+.admin-content .customers-notice,
+.admin-content .customers-error,
+.admin-content .orders-notice,
+.admin-content .orders-error,
+.admin-content .merchant-error,
+.admin-content .dashboard-demo-notice,
+.admin-content .dashboard-error {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.admin-content .customers-edit-form label,
+.admin-content .customers-delete-summary,
+.admin-content .customers-dialog-actions button,
+.admin-content .orders-edit-dialog label,
+.admin-content .orders-dialog-actions button,
+.admin-content .form-group label,
+.admin-content .cancel-btn {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.admin-content .customers-edit-form input,
+.admin-content .orders-edit-dialog select,
+.admin-content .form-group input,
+.admin-content .form-group select {
+  font-size: 13px;
+}
+
+.admin-content .orders-info-grid h3,
+.admin-content .orders-items h3 {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.admin-content .orders-info-grid p,
+.admin-content .orders-item-row,
+.admin-content .orders-payment-details {
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.admin-content .orders-status,
+.admin-content .orders-payment,
+.admin-content .status-badge,
+.admin-content .order-status {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.admin-layout .sidebar-link {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.admin-layout .brand-text h2 {
+  font-size: 17px;
+}
+
+.admin-layout .brand-text span {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.login-page .brand-features li {
+  color: #f5edff;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.login-page .brand-logo span,
+.login-page .login-subtitle,
+.login-page .remember-option,
+.login-page .forgot-password,
+.login-page .login-error {
+  font-size: 13px;
+}
+
+.login-page .form-group label {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.login-page .input-wrapper input {
+  font-size: 14px;
+}
+
+.login-page .login-button {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+}

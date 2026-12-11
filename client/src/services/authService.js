@@ -1,18 +1,27 @@
-import api from '../api/client';
+import api, { refreshSession } from '../api/client';
+import {
+  clearAccessToken,
+  getAccessTokenFromResponse,
+  setAccessToken,
+} from '../api/tokenManager.jsx';
 
 export const loginAdmin = async (credentials) => {
   const { data } = await api.post('/auth/login', credentials);
+  setAccessToken(getAccessTokenFromResponse(data));
   return data;
 };
 
 export const refreshAccessToken = async () => {
-  const { data } = await api.post('/auth/refresh');
-  return data;
+  return refreshSession();
 };
 
 export const logoutAdmin = async () => {
-  const { data } = await api.post('/auth/logout');
-  return data;
+  try {
+    const { data } = await api.post('/auth/logout');
+    return data;
+  } finally {
+    clearAccessToken();
+  }
 };
 
 export const getCurrentAdmin = async () => {
