@@ -1,10 +1,14 @@
 
-* {
+.login-page,
+.login-page * {
   box-sizing: border-box;
 }
 
 .login-page {
+  width: 100%;
   min-height: 100vh;
+  min-height: 100dvh;
+  min-width: 0;
   display: flex;
   background: #f8f1fc;
   font-family: "Inter", "Segoe UI", sans-serif;
@@ -13,18 +17,20 @@
 /* Left branding panel */
 
 .login-brand-panel {
-  width: 50%;
+  flex: 0 0 50%;
+  min-width: 0;
   min-height: 100vh;
+  min-height: 100dvh;
   position: relative;
   overflow: hidden;
   display: flex;
   align-items: center;
   background: linear-gradient(145deg, #350078 0%, #4d0aa8 55%, #6816bd 100%);
-  border-radius: 0 0 42% 0 / 0 0 50% 0;
+  border-radius: 0;
   color: white;
 }
 
-.brand-content {
+.login-page .brand-content {
   position: relative;
   z-index: 2;
   width: 100%;
@@ -32,14 +38,14 @@
   margin-top: -10px;
 }
 
-.brand-logo {
+.login-page .brand-logo {
   display: flex;
   align-items: center;
   gap: 10px;
   margin-bottom: 48px;
 }
 
-.brand-logo-icon {
+.login-page .brand-logo-icon {
   width: 35px;
   height: 35px;
   display: flex;
@@ -52,26 +58,26 @@
   clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }
 
-.brand-logo h2 {
+.login-page .brand-logo h2 {
   font-size: 16px;
   font-weight: 750;
   letter-spacing: 0.5px;
   margin: 0;
 }
 
-.brand-logo span {
+.login-page .brand-logo span {
   font-size: 10px;
   opacity: 0.75;
 }
 
-.brand-message h1 {
+.login-page .brand-message h1 {
   font-size: clamp(25px, 3vw, 36px);
   line-height: 1.2;
   font-weight: 750;
   margin-bottom: 28px;
 }
 
-.brand-features {
+.login-page .brand-features {
   list-style: none;
   padding: 0;
   margin: 0;
@@ -80,7 +86,7 @@
   gap: 17px;
 }
 
-.brand-features li {
+.login-page .brand-features li {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -88,7 +94,7 @@
   color: #eee1ff;
 }
 
-.feature-check {
+.login-page .feature-check {
   width: 19px;
   height: 19px;
   border-radius: 50%;
@@ -101,32 +107,34 @@
 
 /* Decorative waves */
 
-.brand-wave {
+.login-page .brand-wave {
   position: absolute;
   left: -10%;
   width: 125%;
   height: 100px;
   bottom: -30px;
-  border-radius: 50% 50% 0 0;
-  transform: rotate(-5deg);
+  border-radius: 0;
+  transform: none;
 }
 
-.brand-wave-one {
+.login-page .brand-wave-one {
   background: rgba(139, 76, 218, 0.3);
   bottom: 0;
 }
 
-.brand-wave-two {
+.login-page .brand-wave-two {
   background: rgba(169, 112, 240, 0.25);
-  bottom: -35px;
-  transform: rotate(5deg);
+  bottom: -70px;
+  transform: none;
 }
 
 /* Right login section */
 
 .login-form-section {
   flex: 1;
+  min-width: 0;
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -142,7 +150,7 @@
   box-shadow: 0 8px 22px rgba(48, 20, 73, 0.12);
 }
 
-.login-icon {
+.login-page .login-icon {
   width: 39px;
   height: 39px;
   margin: 0 auto 13px;
@@ -154,7 +162,7 @@
   justify-content: center;
 }
 
-.login-card h2 {
+.login-page .login-card h2 {
   text-align: center;
   font-size: 23px;
   color: #20202a;
@@ -162,7 +170,7 @@
   font-weight: 750;
 }
 
-.login-subtitle {
+.login-page .login-subtitle {
   text-align: center;
   color: #92909a;
   font-size: 12px;
@@ -171,11 +179,11 @@
 
 /* Form */
 
-.form-group {
+.login-page .form-group {
   margin-bottom: 19px;
 }
 
-.form-group label {
+.login-page .form-group label {
   display: block;
   color: #34313b;
   font-size: 12px;
@@ -183,7 +191,7 @@
   margin-bottom: 8px;
 }
 
-.input-wrapper {
+.login-page .input-wrapper {
   height: 44px;
   display: flex;
   align-items: center;
@@ -193,23 +201,23 @@
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.input-wrapper:focus-within {
+.login-page .input-wrapper:focus-within {
   border-color: #6b19bd;
   box-shadow: 0 0 0 3px rgba(107, 25, 189, 0.08);
 }
 
-.input-icon {
+.login-page .input-icon {
   display: flex;
   color: #77717f;
   margin-right: 9px;
 }
 
-.input-icon svg {
+.login-page .input-icon svg {
   width: 16px;
   height: 16px;
 }
 
-.input-wrapper input {
+.login-page .input-wrapper input {
   flex: 1;
   min-width: 0;
   border: none;
@@ -219,11 +227,11 @@
   color: #302b37;
 }
 
-.input-wrapper input::placeholder {
+.login-page .input-wrapper input::placeholder {
   color: #aaa5b0;
 }
 
-.password-toggle {
+.login-page .password-toggle {
   border: none;
   background: transparent;
   color: #77717f;
@@ -234,7 +242,7 @@
 
 /* Login options */
 
-.login-options {
+.login-page .login-options {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -242,7 +250,7 @@
   margin: 4px 0 23px;
 }
 
-.remember-option {
+.login-page .remember-option {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -251,14 +259,14 @@
   cursor: pointer;
 }
 
-.remember-option input {
+.login-page .remember-option input {
   accent-color: #610bb5;
   width: 13px;
   height: 13px;
   cursor: pointer;
 }
 
-.forgot-password {
+.login-page .forgot-password {
   border: none;
   background: transparent;
   color: #6414b1;
@@ -267,13 +275,13 @@
   cursor: pointer;
 }
 
-.forgot-password:hover {
+.login-page .forgot-password:hover {
   text-decoration: underline;
 }
 
 /* Sign in button */
 
-.login-button {
+.login-page .login-button {
   width: 100%;
   height: 43px;
   border: none;
@@ -286,18 +294,18 @@
   transition: opacity 0.2s, transform 0.2s;
 }
 
-.login-button:hover {
+.login-page .login-button:hover {
   opacity: 0.92;
   transform: translateY(-1px);
 }
 
-.login-button:disabled {
+.login-page .login-button:disabled {
   opacity: 0.65;
   cursor: not-allowed;
   transform: none;
 }
 
-.login-error {
+.login-page .login-error {
   color: #d32f2f;
   background: #fff0f0;
   border-radius: 6px;
@@ -309,25 +317,26 @@
 /* Responsive design */
 
 @media (max-width: 768px) {
-  .login-brand-panel {
+  .login-page .login-brand-panel {
     display: none;
   }
 
-  .login-form-section {
+  .login-page .login-form-section {
+    flex: 1 1 100%;
     padding: 20px;
   }
 
-  .login-card {
+  .login-page .login-card {
     max-width: 400px;
   }
 }
 
 @media (max-width: 400px) {
-  .login-card {
+  .login-page .login-card {
     padding: 25px 20px;
   }
 
-  .login-options {
+  .login-page .login-options {
     align-items: flex-start;
   }
 }

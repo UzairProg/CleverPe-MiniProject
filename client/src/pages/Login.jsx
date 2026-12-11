@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { loginAdmin } from '../services/authService';
+import useAuth from '../hooks/useAuth';
 import './Login.css';
 
 function Login() {
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const [formData, setFormData] = useState({
     email: '',
@@ -31,15 +32,20 @@ function Login() {
     setLoading(true);
 
     try {
-      await loginAdmin(formData);
+      await login(formData);
+
       navigate('/dashboard', { replace: true });
     } catch (err) {
-      setError(err.response?.data?.message || 'Unable to sign in. Please check your credentials.');
+      setError(
+        err.response?.data?.error?.message ||
+          err.response?.data?.message ||
+          err.message ||
+          'Unable to sign in. Please check your credentials.'
+      );
     } finally {
       setLoading(false);
     }
   };
-
   return (
     <div className="login-page">
       {/* Left branding panel */}
