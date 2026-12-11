@@ -37,3 +37,25 @@ export function parseSort(sortStr, allowedFields = [], defaultSort = { createdAt
 
   return { [field]: direction.toLowerCase() === 'asc' ? 1 : -1 };
 }
+
+/**
+ * Escape special regex characters in user search strings.
+ */
+export function escapeRegex(value = '') {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
+ * Compute diff summary between previous and updated plain objects.
+ */
+export function computeDiff(before = {}, after = {}, fields = []) {
+  const changes = {};
+  for (const field of fields) {
+    const prev = before[field];
+    const next = after[field];
+    if (next !== undefined && JSON.stringify(prev) !== JSON.stringify(next)) {
+      changes[field] = { from: prev, to: next };
+    }
+  }
+  return Object.keys(changes).length > 0 ? changes : null;
+}

@@ -1,4 +1,5 @@
 import rateLimit from 'express-rate-limit';
+import { env } from '../config/env.js';
 
 /**
  * Login rate limiter: 5 attempts per 15 minutes per IP.
@@ -6,6 +7,7 @@ import rateLimit from 'express-rate-limit';
 export const loginRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 5,
+  skip: () => env.NODE_ENV === 'test',
   standardHeaders: true,
   legacyHeaders: false,
   message: {
