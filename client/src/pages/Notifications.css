@@ -1,0 +1,13 @@
+.notes { display: grid; gap: 14px; color: #1f1633; }
+.notes h1, .notes p { margin: 0; }
+.notes-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.notes button { font: inherit; font-size: 13px; padding: 7px 12px; border: 1px solid #ddd0f5; border-radius: 8px; background: #fff; color: inherit; cursor: pointer; }
+.notes button.active { background: #5b21b6; color: #fff; }
+.notes button:disabled { opacity: .4; cursor: default; }
+.notes-stats { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.notes-card { background: #fff; border: 1px solid #e8defa; border-radius: 12px; padding: 14px; margin: 0; list-style: none; }
+.notes-card strong { display: block; }
+.notes-stats strong { font-size: 24px; }
+.notes li strong { display: inline; }
+.notes li { padding: 10px 0; border-bottom: 1px solid #f0e9fc; }
+.notes-tag { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: #f1eafd; color: #4c1d95; }
