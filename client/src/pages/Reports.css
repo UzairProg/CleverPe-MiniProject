@@ -1,0 +1,23 @@
+.reports { display: grid; gap: 14px; color: #1f1633; min-width: 0; }
+.reports h1, .reports h2, .reports p { margin: 0; }
+.reports h2 { font-size: 15px; }
+.reports-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.reports button, .reports input { font: inherit; font-size: 13px; padding: 7px 12px; border: 1px solid #ddd0f5; border-radius: 8px; background: #fff; color: inherit; cursor: pointer; }
+.reports button.active { background: #5b21b6; color: #fff; }
+.reports-card { background: #fff; border: 1px solid #e8defa; border-radius: 12px; padding: 14px; }
+.reports-stats, .reports-charts { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.reports-charts { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.reports-stats strong { display: block; font-size: 22px; }
+.reports-chart { display: flex; align-items: flex-end; justify-content: space-around; gap: 8px; margin-top: 12px; overflow-x: auto; }
+.reports-chart div { display: grid; justify-items: center; gap: 4px; }
+.reports-chart i { width: 22px; border-radius: 4px 4px 0 0; background: linear-gradient(#8b5cf6, #43008f); }
+.reports-donut { width: 120px; height: 120px; border-radius: 50%; mask: radial-gradient(transparent 55%, #000 56%); }
+.reports ul { list-style: none; padding: 0; font-size: 13px; }
+.reports-table-wrap { overflow-x: auto; padding: 0; }
+.reports-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.reports-table th, .reports-table td { padding: 11px 12px; text-align: left; white-space: nowrap; border-bottom: 1px solid #f0e9fc; }
+.reports-status { padding: 3px 10px; border-radius: 99px; background: #f1eafd; color: #4c1d95; }
+.reports-status.completed { background: #dcfce7; color: #166534; }
+.reports-error { color: #b91c1c; }
+.reports-overlay { position: fixed; inset: 0; display: grid; place-items: center; background: rgb(30 10 60 / .45); z-index: 100; }
+.reports-dialog { display: grid; gap: 8px; width: min(380px, 92vw); }

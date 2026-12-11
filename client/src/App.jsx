@@ -6,6 +6,9 @@ import AdminLayout from './components/layout/AdminLayout';
 import Merchants from './pages/Merchants';
 import Customers from './pages/Customers';
 import Orders from './pages/Orders';
+import Reports from './pages/Reports';
+import Notifications from './pages/Notifications';
+import Settings from './pages/Settings';
 import ProtectedRoute from './routes/ProtectedRoute';
 
 import './App.css';
@@ -23,6 +26,9 @@ function App() {
             <Route path="/merchants" element={<Merchants />} />
             <Route path="/customers" element={<Customers />} />
             <Route path="/orders" element={<Orders />} />
+            <Route path="/reports" element={<Reports />} />
+            <Route path="/notifications" element={<Notifications />} />
+            <Route path="/settings" element={<Settings />} />
           </Route>
         </Route>
         {/* Default Route */}

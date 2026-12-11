@@ -1,0 +1,11 @@
+.settings { max-width: 720px; color: #1f1633; }
+.settings h1, .settings p { margin: 0; }
+.settings-card { background: #fff; border: 1px solid #e8defa; border-radius: 12px; padding: 20px; margin-top: 16px; }
+.settings h2 { margin: 0 0 12px; font-size: 18px; }
+.settings dl { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin: 0; }
+.settings dl div { border: 1px solid #f0e9fc; background: #fbf8ff; border-radius: 8px; padding: 12px; }
+.settings dt { font-size: 12px; }
+.settings dd { margin: 4px 0 0; font-weight: 600; }
+.settings-session { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.settings-session strong { display: block; font-size: 18px; }
+.settings button { font: inherit; padding: 9px 20px; border: 0; border-radius: 8px; background: #fee2e2; color: #991b1b; cursor: pointer; }
