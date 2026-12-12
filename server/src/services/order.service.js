@@ -15,6 +15,7 @@ import {
 } from '../utils/queryHelpers.js';
 import { serializeOrder } from '../utils/serializers.js';
 import { recordAudit } from './audit.service.js';
+import { createNotification } from './notification.service.js';
 
 const SORTABLE_ORDER_FIELDS = ['createdAt', 'amountPaise', 'status', 'paymentMethod', 'orderId'];
 
@@ -180,6 +181,14 @@ export async function updateOrder(id, payload, admin, ip) {
     ip,
   });
 
+  if (changes?.status) {
+    await createNotification({
+      title: `Order ${serialized.orderId} Updated`,
+      type: 'Orders',
+      message: `Order status changed from ${changes.status.from} to ${changes.status.to} for ${serialized.merchantName || 'merchant'}.`,
+      metadata: { entity: 'Order', entityId: serialized.id },
+    });
+  }
 
   return serialized;
 }

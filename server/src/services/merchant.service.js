@@ -14,6 +14,7 @@ import {
 } from '../utils/queryHelpers.js';
 import { serializeMerchant } from '../utils/serializers.js';
 import { recordAudit } from './audit.service.js';
+import { createNotification } from './notification.service.js';
 
 const SORTABLE_MERCHANT_FIELDS = [
   'businessName',
@@ -300,6 +301,12 @@ export async function createMerchant(payload, admin, ip) {
     ip,
   });
 
+  await createNotification({
+    title: 'New Merchant Registered',
+    type: 'Merchants',
+    message: `${serialized.businessName} (${serialized.ownerName}) onboarded for ${serialized.city}.`,
+    metadata: { entity: 'Merchant', entityId: serialized.id },
+  });
 
   return serialized;
 }
@@ -381,6 +388,12 @@ export async function updateMerchantStatus(id, status, admin, ip) {
     ip,
   });
 
+  await createNotification({
+    title: 'Merchant Status Changed',
+    type: 'Merchants',
+    message: `${serialized.businessName} (${serialized.city}) status updated from ${prevStatus} to ${status}.`,
+    metadata: { entity: 'Merchant', entityId: serialized.id },
+  });
 
   return serialized;
 }
