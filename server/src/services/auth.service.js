@@ -1,11 +1,15 @@
 import crypto from 'node:crypto';
+import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
 import { Admin } from '../models/Admin.model.js';
 import { ApiError } from '../utils/ApiError.js';
+import { recordAudit } from './audit.service.js';
 
 const REFRESH_COOKIE_NAME = 'refreshToken';
 const REFRESH_COOKIE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+const RESET_TOKEN_TTL_MS = 30 * 60 * 1000;
+const BCRYPT_ROUNDS = 12;
 
 export function hashToken(token) {
   return crypto.createHash('sha256').update(token).digest('hex');
@@ -146,4 +150,62 @@ export async function getAdminProfile(adminId) {
     throw ApiError.notFound('Admin not found');
   }
   return admin.toJSON();
+}
+
+export async function requestPasswordReset({ email }) {
+  const normalizedEmail = email.toLowerCase().trim();
+  const admin = await Admin.findOne({ email: normalizedEmail });
+
+  const response = {
+    message: 'If an account exists for this email, a password reset link has been sent.',
+  };
+
+  if (!admin) {
+    return response;
+  }
+
+  const rawToken = crypto.randomBytes(32).toString('hex');
+  admin.resetPasswordTokenHash = hashToken(rawToken);
+  admin.resetPasswordExpiresAt = new Date(Date.now() + RESET_TOKEN_TTL_MS);
+  await admin.save();
+
+  const resetUrl = `${env.CLIENT_URL.split(',')[0].trim()}/reset-password?token=${rawToken}`;
+  if (env.NODE_ENV === 'development') {
+    console.info(`🔐 Password reset link for ${admin.email}: ${resetUrl}`);
+  }
+  if (env.NODE_ENV !== 'production') {
+    response.devResetToken = rawToken;
+    response.devResetUrl = resetUrl;
+  }
+
+  return response;
+}
+
+export async function resetPasswordWithToken({ token, password }, ip = '') {
+  const tokenHash = hashToken(token.trim());
+  const admin = await Admin.findOne({
+    resetPasswordTokenHash: tokenHash,
+    resetPasswordExpiresAt: { $gt: new Date() },
+  }).select('+passwordHash +resetPasswordTokenHash +resetPasswordExpiresAt +refreshTokenHash');
+
+  if (!admin) {
+    throw ApiError.badRequest('This reset link is invalid or expired. Request a new one.');
+  }
+
+  admin.passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
+  admin.resetPasswordTokenHash = null;
+  admin.resetPasswordExpiresAt = null;
+  admin.refreshTokenHash = null;
+  await admin.save();
+
+  await recordAudit({
+    admin: { id: String(admin._id), name: admin.name, email: admin.email },
+    action: 'update',
+    entity: 'Admin',
+    entityId: String(admin._id),
+    summary: `Reset password for "${admin.email}" via recovery token`,
+    ip,
+  });
+
+  return { message: 'Password has been reset successfully.' };
 }

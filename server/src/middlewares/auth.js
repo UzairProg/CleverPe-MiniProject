@@ -29,7 +29,9 @@ export const requireAuth = asyncHandler(async (req, _res, next) => {
     throw ApiError.unauthorized('Invalid access token payload');
   }
 
-  const admin = await Admin.findById(payload.sub).select('name email role lastLoginAt');
+  const admin = await Admin.findById(payload.sub).select(
+    'name email phone designation role isActive lastLoginAt'
+  );
   if (!admin) {
     throw ApiError.unauthorized('Admin account no longer exists');
   }
@@ -38,8 +40,12 @@ export const requireAuth = asyncHandler(async (req, _res, next) => {
     id: String(admin._id),
     name: admin.name,
     email: admin.email,
+    phone: admin.phone ?? '',
+    designation: admin.designation ?? 'Super Admin',
     role: admin.role,
+    isActive: admin.isActive !== false,
     lastLoginAt: admin.lastLoginAt,
+    lastLogin: admin.lastLoginAt,
   };
 
   next();

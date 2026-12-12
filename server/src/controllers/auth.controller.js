@@ -6,6 +6,8 @@ import {
   getRefreshCookieOptions,
   loginAdmin,
   logoutAdminSession,
+  requestPasswordReset,
+  resetPasswordWithToken,
   rotateRefreshToken,
 } from '../services/auth.service.js';
 
@@ -37,4 +39,15 @@ export const logout = asyncHandler(async (req, res) => {
 export const me = asyncHandler(async (req, res) => {
   const admin = await getAdminProfile(req.admin.id);
   return sendSuccess(res, admin);
+});
+
+export const forgotPassword = asyncHandler(async (req, res) => {
+  const result = await requestPasswordReset(req.body);
+  return sendSuccess(res, result);
+});
+
+export const resetPassword = asyncHandler(async (req, res) => {
+  const result = await resetPasswordWithToken(req.body, req.ip);
+  res.clearCookie(REFRESH_COOKIE_NAME, getRefreshCookieOptions(false));
+  return sendSuccess(res, result);
 });

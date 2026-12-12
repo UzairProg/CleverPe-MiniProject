@@ -18,3 +18,21 @@ export const loginRateLimiter = rateLimit({
     },
   },
 });
+
+/**
+ * Password reset request limiter: 10 attempts per 15 minutes per IP.
+ */
+export const passwordResetRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  skip: () => env.NODE_ENV === 'test',
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: {
+      code: 'RATE_LIMIT_EXCEEDED',
+      message: 'Too many password reset requests. Please try again after 15 minutes.',
+    },
+  },
+});
