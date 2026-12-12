@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Check } from 'lucide-react';
 import Button from '../components/common/Button';
 import DataTable from '../components/common/DataTable';
 import SearchBar from '../components/common/SearchBar';
@@ -38,6 +39,7 @@ export default function Reports() {
   const [demo, setDemo] = useState(false);
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState(null);
+  const [downloaded, setDownloaded] = useState(null);
   const waiting = range === 'custom' && !dates.from;
 
   useEffect(() => {
@@ -80,16 +82,18 @@ export default function Reports() {
     if (value === 'custom') { setRows([]); setLoading(false); }
   };
 
-  const exportFile = (download) =>
-    download(range, dates).catch(() => setError('Export failed. Try again once the report API is available.'));
+  const exportFile = (download, label, extension) =>
+    download(range, dates)
+      .then(() => setDownloaded({ label, file: `settlement-report-${range}.${extension}` }))
+      .catch(() => setError('Export failed. Try again once the report API is available.'));
 
   return (
     <div className="reports">
       <header className="reports-bar">
         <div><h1>Report &amp; Analytics</h1><p>View and manage merchant settlement information.</p></div>
         <div className="reports-bar">
-          <Button className="reports-export" disabled={waiting} onClick={() => exportFile(downloadSettlementPDF)}>Export PDF</Button>
-          <Button className="reports-export" disabled={waiting} onClick={() => exportFile(downloadSettlementExcel)}>Export Excel</Button>
+          <Button className="reports-export" disabled={waiting} onClick={() => exportFile(downloadSettlementPDF, 'PDF', 'pdf')}>Export PDF</Button>
+          <Button className="reports-export" disabled={waiting} onClick={() => exportFile(downloadSettlementExcel, 'Excel', 'xlsx')}>Export Excel</Button>
         </div>
       </header>
 
@@ -162,6 +166,17 @@ export default function Reports() {
           </>
         )}
       />
+
+      {downloaded && (
+        <div className="reports-overlay" onClick={() => setDownloaded(null)}>
+          <section className="reports-card reports-dialog reports-success" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+            <span className="reports-success-icon"><Check size={20} /></span>
+            <h2>{downloaded.label} File Downloaded Successfully!</h2>
+            <p>Your settlement report <strong>{downloaded.file}</strong> has been downloaded to your device.</p>
+            <button type="button" className="reports-back" onClick={() => setDownloaded(null)}>Back to Reports</button>
+          </section>
+        </div>
+      )}
 
       {selected && (
         <div className="reports-overlay" onClick={() => setSelected(null)}>
