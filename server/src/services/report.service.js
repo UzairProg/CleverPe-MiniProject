@@ -98,6 +98,80 @@ async function fetchSettlementDataset({ range = 'month', from, to } = {}) {
   };
 }
 
+export async function getSettlementsReport(query = {}) {
+  const dataset = await fetchSettlementDataset(query);
+  const search = String(query.q || '')
+    .trim()
+    .toLowerCase();
+
+  let settlements = dataset.merchantRows.map((m) => {
+    const calc = calculateMerchantSettlement({
+      grossPaise: m.grossPaise,
+      commissionRate: m.commissionRate,
+      refundsPaise: m.refundsPaise,
+    });
+
+    return {
+      merchantId: m.merchantId,
+      merchantName: m.businessName,
+      ownerName: m.merchantName,
+      city: m.city,
+      commissionRate: m.commissionRate,
+      completedOrders: m.completedOrders,
+      gross: calc.gross,
+      refunds: calc.refunds,
+      netSales: paiseToINR(calc.grossPaise - calc.refundsPaise),
+      commission: calc.commission,
+      gst: calc.gst,
+      gatewayFee: calc.gatewayFee,
+      netPayable: calc.netPayable,
+      status: m.unsettledDeliveredCount === 0 ? 'Completed' : 'Pending',
+    };
+  });
+
+  if (search) {
+    settlements = settlements.filter(
+      (row) =>
+        row.merchantName.toLowerCase().includes(search) ||
+        row.ownerName.toLowerCase().includes(search)
+    );
+  }
+
+  const summary = settlements.reduce(
+    (acc, row) => ({
+      merchantCount: acc.merchantCount + 1,
+      completedOrders: acc.completedOrders + row.completedOrders,
+      gross: Number((acc.gross + row.gross).toFixed(2)),
+      refunds: Number((acc.refunds + row.refunds).toFixed(2)),
+      netSales: Number((acc.netSales + row.netSales).toFixed(2)),
+      commission: Number((acc.commission + row.commission).toFixed(2)),
+      gst: Number((acc.gst + row.gst).toFixed(2)),
+      gatewayFee: Number((acc.gatewayFee + row.gatewayFee).toFixed(2)),
+      netPayable: Number((acc.netPayable + row.netPayable).toFixed(2)),
+    }),
+    {
+      merchantCount: 0,
+      completedOrders: 0,
+      gross: 0,
+      refunds: 0,
+      netSales: 0,
+      commission: 0,
+      gst: 0,
+      gatewayFee: 0,
+      netPayable: 0,
+    }
+  );
+
+  return {
+    range: dataset.resolvedRange,
+    periodStartIST: dataset.periodStartIST,
+    periodEndIST: dataset.periodEndIST,
+    generatedAtIST: dataset.generatedAtIST,
+    settlements,
+    summary,
+  };
+}
+
 export async function generateSettlementExcel(query = {}) {
   const dataset = await fetchSettlementDataset(query);
   const workbook = buildSettlementWorkbook({

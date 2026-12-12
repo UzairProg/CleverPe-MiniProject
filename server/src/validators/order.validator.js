@@ -58,7 +58,7 @@ export const listOrdersSchema = {
       (val) => (typeof val === 'string' && val.trim() ? val.trim().toLowerCase() : undefined),
       z.enum(SETTLEMENT_STATUSES).optional()
     ),
-    range: z.enum(['today', 'week', 'month']).optional(),
+    range: z.enum(['today', 'week', 'month', 'custom']).optional(),
     from: z.string().trim().optional(),
     to: z.string().trim().optional(),
     minAmount: optionalNumber,

@@ -8,6 +8,7 @@ const router = Router();
 
 router.use(requireAuth);
 
+router.get('/settlements', validate(settlementReportSchema), reportController.getSettlements);
 router.get(
   '/settlement',
   validate(settlementReportSchema),
