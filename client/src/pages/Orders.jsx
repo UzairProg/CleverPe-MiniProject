@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Download, Eye, Pencil, Trash2, X } from 'lucide-react';
+import { Check, Download, Eye, Pencil, Trash2, X } from 'lucide-react';
 import Button from '../components/common/Button';
 import DataTable from '../components/common/DataTable';
 import FilterDropdown from '../components/common/FilterDropdown';
@@ -94,6 +94,7 @@ function Orders() {
   const [deletingOrder, setDeletingOrder] = useState(null);
   const [deleteError, setDeleteError] = useState('');
   const [deleting, setDeleting] = useState(false);
+    const [deletedOrder, setDeletedOrder] = useState(null);
 
   useEffect(() => {
     async function loadOrders() {
@@ -190,7 +191,8 @@ function Orders() {
     setDeleting(true);
     try {
       if (!deletingOrder.isDemo) await deleteOrder(deletingOrder.id);
-      setOrders((current) => current.filter((order) => order.id !== deletingOrder.id));
+            setOrders((current) => current.filter((order) => order.id !== deletingOrder.id));
+      setDeletedOrder(deletingOrder);
       setDeletingOrder(null);
     } catch (removeError) {
       console.error('Delete order error:', removeError);
@@ -573,7 +575,30 @@ function Orders() {
           </section>
         </div>
       )}
-    </div>
+          {deletedOrder && (
+        <div className="orders-overlay" onClick={() => setDeletedOrder(null)}>
+          <section
+            className="orders-dialog orders-success-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="orders-success-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="orders-success-icon">
+              <Check size={20} />
+            </div>
+            <h2 id="orders-success-title">Order Deleted Successfully!</h2>
+            <p>
+              Order <strong>{deletedOrder.orderNumber}</strong> has been permanently removed from
+              the platform.
+            </p>
+            <button type="button" className="orders-back" onClick={() => setDeletedOrder(null)}>
+              Back to Orders
+            </button>
+          </section>
+        </div>
+      )}
+      </div>
   );
 }
 
