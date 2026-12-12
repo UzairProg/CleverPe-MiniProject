@@ -1,4 +1,5 @@
 import { Search, Bell } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 function Navbar({ isDashboard, title }) {
   return (
@@ -16,15 +17,14 @@ function Navbar({ isDashboard, title }) {
         <button className="icon-button" aria-label="Search">
           <Search size={17} />
         </button>
-
-        <button className="icon-button has-dot" aria-label="Notifications">
+        <Link className="icon-button has-dot" to="/notifications" aria-label="Notifications">
           <Bell size={17} />
-        </button>
+        </Link>
 
-        <div className="navbar-profile">
+        <Link className="navbar-profile" to="/settings" aria-label="Open admin profile settings">
           <span className="avatar" />
           <span>Admin</span>
-        </div>
+        </Link>
       </div>
     </header>
   );

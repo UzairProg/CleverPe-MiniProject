@@ -182,9 +182,7 @@ function Login() {
               <button
                 type="button"
                 className="forgot-password"
-                onClick={() =>
-                  setError('Please contact your administrator to reset your password.')
-                }
+                onClick={() => navigate('/forgot-password')}
               >
                 Forgot password?
               </button>

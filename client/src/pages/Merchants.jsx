@@ -6,13 +6,14 @@ import FilterDropdown from '../components/common/FilterDropdown';
 import Pagination from '../components/common/Pagination';
 import SearchBar from '../components/common/SearchBar';
 import StatCard from '../components/common/StatCard';
-
+import { Pencil, Trash2 } from 'lucide-react';
 import {
   getMerchants,
   createMerchant,
   updateMerchant,
   deleteMerchant,
 } from '../services/merchantService';
+import { useSuccessModal } from '../context/SuccessModalContext';
 
 // Set false before final submission to remove dummy data
 const SHOW_DEMO_MERCHANTS = import.meta.env.VITE_SHOW_DEMO_MERCHANTS !== 'false';
@@ -143,6 +144,7 @@ const formatMerchant = (merchant) => ({
 });
 
 function Merchants() {
+  const showSuccess = useSuccessModal();
   const [merchants, setMerchants] = useState(SHOW_DEMO_MERCHANTS ? initialMerchants : []);
   const [merchantToDelete, setMerchantToDelete] = useState(null);
   const [deleteError, setDeleteError] = useState('');
@@ -331,6 +333,13 @@ function Merchants() {
       setShowModal(false);
       setEditingMerchant(null);
       setFormData(emptyForm);
+      showSuccess({
+        title: editingMerchant ? 'Merchant Updated Successfully!' : 'Merchant Added Successfully!',
+        message: editingMerchant
+          ? 'The merchant profile and commission details have been saved and updated.'
+          : 'The merchant profile has been added successfully.',
+        buttonLabel: 'Back to Merchants',
+      });
     } catch (err) {
       console.error('Save merchant error:', err);
 
@@ -363,6 +372,11 @@ function Merchants() {
       }
 
       setMerchantToDelete(null);
+      showSuccess({
+        title: 'Merchant Deleted Successfully!',
+        message: 'The merchant has been deleted.',
+        buttonLabel: 'Back to Merchants',
+      });
     } catch (err) {
       console.error('Delete merchant error:', err);
 
@@ -511,7 +525,9 @@ function Merchants() {
           rowKey={(merchant) => merchant.id}
           renderRow={(merchant) => (
             <>
-              <td><input type="checkbox" /></td>
+              <td>
+                <input type="checkbox" />
+              </td>
               <td className="business-name">{merchant.name}</td>
               <td>{merchant.owner}</td>
               <td>{merchant.category}</td>
@@ -524,8 +540,17 @@ function Merchants() {
               </td>
               <td>
                 <div className="merchant-actions">
-                  <Button className="edit-btn" title="Edit" onClick={() => handleEdit(merchant)}>✎</Button>
-                  <Button className="delete-btn" title="Delete" onClick={() => handleDelete(merchant)}>▤</Button>
+                  <Button className="edit-btn" title="Edit" onClick={() => handleEdit(merchant)}>
+                    <Pencil size={14} />
+                  </Button>
+
+                  <Button
+                    className="delete-btn"
+                    title="Delete"
+                    onClick={() => handleDelete(merchant)}
+                  >
+                    <Trash2 size={18} />
+                  </Button>
                 </div>
               </td>
             </>
