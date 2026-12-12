@@ -5,6 +5,7 @@ import { Admin } from '../models/Admin.model.js';
 import { AuditLog } from '../models/AuditLog.model.js';
 import { Customer } from '../models/Customer.model.js';
 import { Merchant } from '../models/Merchant.model.js';
+import { Notification } from '../models/Notification.model.js';
 import { Order } from '../models/Order.model.js';
 import { INDIAN_CITIES } from '../utils/cities.js';
 import { IST_TZ, nowIST } from '../utils/dateRange.js';
@@ -222,6 +223,7 @@ async function seed() {
     Customer.deleteMany({}),
     Order.deleteMany({}),
     AuditLog.deleteMany({}),
+    Notification.deleteMany({}),
   ]);
 
   const now = nowIST();
@@ -231,8 +233,18 @@ async function seed() {
   const seededAdmin = await Admin.create({
     name: 'Team A Super Admin',
     email: 'admin@teama.dev',
+    phone: '+91 98200 12345',
+    designation: 'Super Admin',
+    isActive: true,
     passwordHash,
     role: 'super_admin',
+    notificationPreferences: {
+      email: true,
+      orders: true,
+      merchants: true,
+      customers: false,
+      system: true,
+    },
   });
 
   // 2. Merchants (60)
@@ -375,20 +387,165 @@ async function seed() {
 
   await Order.insertMany(orderDocs, { ordered: false });
 
+  // 5. Notifications (14 realistic alerts across Orders, Merchants, System)
+  const latestOrders = await Order.find()
+    .sort({ createdAt: -1 })
+    .limit(6)
+    .populate('merchant', 'businessName name city')
+    .lean();
+
+  const notifMerchants = merchants.slice(0, 5);
+  const notificationSeeds = [
+    {
+      title: `New High-Value Order #${latestOrders[0]?.orderId || 'ORD-2026-008000'}`,
+      type: 'Orders',
+      message: `${latestOrders[0]?.merchant?.businessName || notifMerchants[0].businessName} received a ₹${Math.round((latestOrders[0]?.amountPaise || 2480000) / 100).toLocaleString('en-IN')} order in ${latestOrders[0]?.merchant?.city || 'Mumbai'}.`,
+      read: false,
+      createdAt: now.subtract(2, 'minute').toDate(),
+    },
+    {
+      title: 'New Merchant Registered',
+      type: 'Merchants',
+      message: `${notifMerchants[1].businessName} (${notifMerchants[1].name}) completed onboarding for ${notifMerchants[1].city}.`,
+      read: false,
+      createdAt: now.subtract(18, 'minute').toDate(),
+    },
+    {
+      title: 'Settlement Batch #STL-412 Completed',
+      type: 'System',
+      message: '₹14,62,000 settled across 48 active merchants with zero gateway failures.',
+      read: false,
+      createdAt: now.subtract(1, 'hour').toDate(),
+    },
+    {
+      title: 'Commission Rate Updated',
+      type: 'Merchants',
+      message: `${notifMerchants[2].businessName} (${notifMerchants[2].city}) commission adjusted to ${notifMerchants[2].commissionRate}% by Super Admin.`,
+      read: false,
+      createdAt: now.subtract(3, 'hour').toDate(),
+    },
+    {
+      title: 'Order Cancellation Spike Alert',
+      type: 'Orders',
+      message: `${notifMerchants[3].businessName} recorded 4 order cancellations in ${notifMerchants[3].city} over the last 24 hours.`,
+      read: true,
+      createdAt: now.subtract(1, 'day').hour(16).minute(15).toDate(),
+    },
+    {
+      title: 'Weekly Settlement Summary Ready',
+      type: 'System',
+      message:
+        'This week’s GST & gateway fee settlement report is available for Excel & PDF download in Reports.',
+      read: true,
+      createdAt: now.subtract(1, 'day').hour(9).minute(0).toDate(),
+    },
+    {
+      title: 'Merchant Status Changed',
+      type: 'Merchants',
+      message: `${notifMerchants[4].businessName} (${notifMerchants[4].city}) status reviewed during compliance audit.`,
+      read: true,
+      createdAt: now.subtract(2, 'day').hour(14).minute(30).toDate(),
+    },
+    {
+      title: `Refund Processed #${latestOrders[1]?.orderId || 'ORD-2026-007999'}`,
+      type: 'Orders',
+      message: `Refund of ₹${Math.round((latestOrders[1]?.amountPaise || 340000) / 100).toLocaleString('en-IN')} completed via UPI for ${latestOrders[1]?.merchant?.businessName || notifMerchants[0].businessName}.`,
+      read: true,
+      createdAt: now.subtract(2, 'day').hour(11).minute(10).toDate(),
+    },
+    {
+      title: 'Daily UPI Gateway Health Check',
+      type: 'System',
+      message: 'UPI & Card payment rails maintained 99.94% uptime over the past 24 hours (IST).',
+      read: true,
+      createdAt: now.subtract(3, 'day').hour(18).minute(45).toDate(),
+    },
+    {
+      title: 'KYC Verification Approved',
+      type: 'Merchants',
+      message: `GSTIN ${notifMerchants[0].gstin} verified for ${notifMerchants[0].businessName}.`,
+      read: true,
+      createdAt: now.subtract(4, 'day').hour(12).minute(20).toDate(),
+    },
+    {
+      title: `EMI Order Confirmed #${latestOrders[2]?.orderId || 'ORD-2026-007998'}`,
+      type: 'Orders',
+      message: `High-ticket EMI order confirmed at ${latestOrders[2]?.merchant?.businessName || notifMerchants[1].businessName}.`,
+      read: true,
+      createdAt: now.subtract(5, 'day').hour(15).minute(5).toDate(),
+    },
+    {
+      title: 'Monthly Ledger Reconciliation Complete',
+      type: 'System',
+      message:
+        'All IST calendar boundaries and paise-level order totals reconciled across 60 merchants.',
+      read: true,
+      createdAt: now.subtract(6, 'day').hour(10).minute(0).toDate(),
+    },
+  ];
+  await Notification.insertMany(notificationSeeds);
+
+  // 6. Seed initial AuditLog trail
+  await AuditLog.insertMany([
+    {
+      admin: seededAdmin._id,
+      adminName: seededAdmin.name,
+      adminEmail: seededAdmin.email,
+      action: 'create',
+      entity: 'Merchant',
+      entityId: String(notifMerchants[0]._id),
+      summary: `Onboarded merchant "${notifMerchants[0].businessName}"`,
+      changes: { status: { from: null, to: notifMerchants[0].status } },
+      createdAt: now.subtract(3, 'day').toDate(),
+    },
+    {
+      admin: seededAdmin._id,
+      adminName: seededAdmin.name,
+      adminEmail: seededAdmin.email,
+      action: 'update',
+      entity: 'Merchant',
+      entityId: String(notifMerchants[2]._id),
+      summary: `Verified GSTIN and commission rate for "${notifMerchants[2].businessName}"`,
+      changes: { commissionRate: { from: 2.0, to: notifMerchants[2].commissionRate } },
+      createdAt: now.subtract(1, 'day').toDate(),
+    },
+    {
+      admin: seededAdmin._id,
+      adminName: seededAdmin.name,
+      adminEmail: seededAdmin.email,
+      action: 'update',
+      entity: 'Order',
+      entityId: String(latestOrders[0]?._id || notifMerchants[0]._id),
+      summary: `Reviewed high-value order "${latestOrders[0]?.orderId || 'ORD-2026-008000'}"`,
+      changes: { status: { from: 'Confirmed', to: latestOrders[0]?.status || 'Delivered' } },
+      createdAt: now.subtract(2, 'hour').toDate(),
+    },
+  ]);
+
   // Sample documents and counts
-  const [adminCount, merchantCount, customerCount, orderCount, sampleMerchant, sampleOrder] =
-    await Promise.all([
-      Admin.countDocuments(),
-      Merchant.countDocuments(),
-      Customer.countDocuments(),
-      Order.countDocuments(),
-      Merchant.findOne().lean(),
-      Order.findOne()
-        .sort({ createdAt: -1 })
-        .populate('merchant', 'businessName')
-        .populate('customer', 'name')
-        .lean(),
-    ]);
+  const [
+    adminCount,
+    merchantCount,
+    customerCount,
+    orderCount,
+    notificationCount,
+    auditCount,
+    sampleMerchant,
+    sampleOrder,
+  ] = await Promise.all([
+    Admin.countDocuments(),
+    Merchant.countDocuments(),
+    Customer.countDocuments(),
+    Order.countDocuments(),
+    Notification.countDocuments(),
+    AuditLog.countDocuments(),
+    Merchant.findOne().lean(),
+    Order.findOne()
+      .sort({ createdAt: -1 })
+      .populate('merchant', 'businessName')
+      .populate('customer', 'name')
+      .lean(),
+  ]);
 
   console.log('\n✅ Seed completed successfully!');
   console.log({
@@ -396,6 +553,8 @@ async function seed() {
     merchants: merchantCount,
     customers: customerCount,
     orders: orderCount,
+    notifications: notificationCount,
+    auditLogs: auditCount,
   });
   console.log(`Demo Admin: ${seededAdmin.email} / Admin@123`);
   console.log('Sample Merchant:', {
