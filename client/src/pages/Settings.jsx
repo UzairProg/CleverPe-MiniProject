@@ -178,7 +178,13 @@ export default function Settings() {
               <span className="settings-avatar" />
               <div>
                 <strong>{profile.name || '—'}</strong>
-                <p>Role: {user?.role || profile.designation || '—'}</p>
+                <p>
+                  Role:{' '}
+                  {profile.designation ||
+                    (user?.role
+                      ? user.role.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+                      : '—')}
+                </p>
                 <p>Account Status: {status}</p>
               </div>
             </div>

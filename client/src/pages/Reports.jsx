@@ -27,7 +27,7 @@ const COLUMNS = [
   ['commission', 'Commission'], ['gst', 'GST'], ['gatewayFee', 'Gateway Fee'], ['netPayable', 'Net Payable'],
 ];
 
-const money = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
+const money = (n) => `₹${Math.round(Number(n || 0)).toLocaleString('en-IN')}`;
 
 export default function Reports() {
   const [range, setRange] = useState('month');
