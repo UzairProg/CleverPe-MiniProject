@@ -7,6 +7,7 @@ import Pagination from '../components/common/Pagination';
 import SearchBar from '../components/common/SearchBar';
 import { deleteOrder, getOrders, updateOrder } from '../services/orderService';
 import dashboardDemoData from '../data/dashboardDemoData';
+import { useSuccessModal } from '../context/SuccessModalContext';
 import './Orders.css';
 
 const SHOW_DEMO_ORDERS = import.meta.env.VITE_SHOW_DEMO_ORDERS !== 'false';
@@ -76,6 +77,7 @@ function formatOrder(order, index, isDemo = false) {
 }
 
 function Orders() {
+  const showSuccess = useSuccessModal();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -176,6 +178,11 @@ function Orders() {
         current.map((order) => (order.id === editingOrder.id ? { ...order, ...changes } : order))
       );
       setEditingOrder(null);
+      showSuccess({
+        title: 'Order Updated Successfully!',
+        message: 'The order details have been saved and updated.',
+        buttonLabel: 'Back to Orders',
+      });
     } catch (saveError) {
       console.error('Update order error:', saveError);
       setEditError(saveError.response?.data?.message || 'Unable to update order.');
@@ -192,6 +199,11 @@ function Orders() {
       if (!deletingOrder.isDemo) await deleteOrder(deletingOrder.id);
       setOrders((current) => current.filter((order) => order.id !== deletingOrder.id));
       setDeletingOrder(null);
+      showSuccess({
+        title: 'Order Deleted Successfully!',
+        message: 'The order has been deleted.',
+        buttonLabel: 'Back to Orders',
+      });
     } catch (removeError) {
       console.error('Delete order error:', removeError);
       setDeleteError(removeError.response?.data?.message || 'Unable to delete order.');

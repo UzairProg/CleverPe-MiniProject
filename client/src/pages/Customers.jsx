@@ -24,6 +24,7 @@ import {
   getCustomers,
   updateCustomer,
 } from '../services/customerService';
+import { useSuccessModal } from '../context/SuccessModalContext';
 import './Customers.css';
 
 const SHOW_DEMO_CUSTOMERS = import.meta.env.VITE_SHOW_DEMO_CUSTOMERS !== 'false';
@@ -40,6 +41,7 @@ const dateLabel = (value) => {
 };
 
 function Customers() {
+  const showSuccess = useSuccessModal();
   const [customers, setCustomers] = useState(SHOW_DEMO_CUSTOMERS ? customerDemoData : []);
   const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -186,6 +188,11 @@ function Customers() {
         )
       );
       setEditingCustomer(null);
+      showSuccess({
+        title: 'Customer Updated Successfully!',
+        message: 'The customer details have been saved and updated.',
+        buttonLabel: 'Back to Customers',
+      });
     } catch (editError) {
       console.error('Update customer error:', editError);
       setEditError(editError.response?.data?.message || 'Unable to update customer.');
@@ -203,6 +210,11 @@ function Customers() {
         previous.filter((item) => item.id !== customerToDelete.id)
       );
       setCustomerToDelete(null);
+      showSuccess({
+        title: 'Customer Deleted Successfully!',
+        message: 'The customer has been deleted.',
+        buttonLabel: 'Back to Customers',
+      });
     } catch (deleteError) {
       console.error('Delete customer error:', deleteError);
       setDeleteError(deleteError.response?.data?.message || 'Unable to delete customer.');
