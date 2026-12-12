@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import './Merchants.css';
 import Button from '../components/common/Button';
 import DataTable from '../components/common/DataTable';
@@ -17,6 +17,39 @@ import { useSuccessModal } from '../context/SuccessModalContext';
 
 // Set false before final submission to remove dummy data
 const SHOW_DEMO_MERCHANTS = import.meta.env.VITE_SHOW_DEMO_MERCHANTS !== 'false';
+
+const CATEGORIES = [
+  'Electronics',
+  'Furniture',
+  'Travel',
+  'Fashion',
+  'Grocery',
+  'Pharmacy',
+  'Restaurant',
+  'Education',
+  'Home & Living',
+  'Books',
+  'Food & Beverage',
+  'Sports & Fitness',
+];
+
+const CITIES = [
+  'Mumbai',
+  'Delhi',
+  'Bengaluru',
+  'Hyderabad',
+  'Pune',
+  'Chennai',
+  'Kolkata',
+  'Ahmedabad',
+  'Jaipur',
+  'Surat',
+  'Lucknow',
+  'Kochi',
+  'Chandigarh',
+  'Indore',
+  'Nagpur',
+];
 
 // Initial dummy merchants for UI testing
 const initialMerchants = [
@@ -153,10 +186,14 @@ function Merchants() {
   const [saving, setSaving] = useState(false);
 
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [category, setCategory] = useState('');
   const [city, setCity] = useState('');
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
+  const [stats, setStats] = useState({ total: 0, active: 0, inactive: 0, suspended: 0 });
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalMerchants, setTotalMerchants] = useState(0);
 
   const [showModal, setShowModal] = useState(false);
   const [formData, setFormData] = useState(emptyForm);
@@ -165,70 +202,67 @@ function Merchants() {
 
   const pageSize = 10;
 
-  // Fetch merchants from backend
+  // Debounce free-text search so we don't hit the API on every keystroke
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search.trim()), 350);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  // Fetch merchants from backend (server-side search, filter & pagination)
   const fetchMerchants = useCallback(async () => {
     try {
       setLoading(true);
       setError('');
 
-      const response = await getMerchants();
+      const response = await getMerchants({
+        page,
+        limit: pageSize,
+        q: debouncedSearch || undefined,
+        category: category || undefined,
+        city: city || undefined,
+        status: status ? status.toLowerCase() : undefined,
+      });
 
-      const data = Array.isArray(response) ? response : (response.merchants ?? response.data ?? []);
+      const data = Array.isArray(response) ? response : (response.data ?? response.merchants ?? []);
 
       if (!Array.isArray(data)) {
         throw new Error('Invalid merchant response from server.');
       }
 
       const backendMerchants = data.map(formatMerchant);
+      const meta = response?.meta ?? {};
 
-      setMerchants((prev) => {
-        const demoMerchants = SHOW_DEMO_MERCHANTS ? prev.filter((merchant) => merchant.isDemo) : [];
-
-        return [...demoMerchants, ...backendMerchants];
-      });
+      setMerchants(
+        SHOW_DEMO_MERCHANTS && backendMerchants.length === 0 && page === 1
+          ? initialMerchants
+          : backendMerchants
+      );
+      setTotalPages(Math.max(1, meta.totalPages ?? 1));
+      setTotalMerchants(meta.total ?? backendMerchants.length);
+      setStats(
+        meta.stats ?? {
+          total: backendMerchants.length,
+          active: backendMerchants.filter((m) => m.status === 'Active').length,
+          inactive: backendMerchants.filter((m) => m.status === 'Inactive').length,
+          suspended: 0,
+        }
+      );
     } catch (err) {
       console.error('Fetch merchants error:', err);
       setError(err.response?.data?.message || 'Unable to fetch merchants. Please try again.');
+      setMerchants(SHOW_DEMO_MERCHANTS ? initialMerchants : []);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [page, debouncedSearch, category, city, status]);
 
   useEffect(() => {
     fetchMerchants();
   }, [fetchMerchants]);
 
-  // Search and filters
-  const filteredMerchants = useMemo(() => {
-    return merchants.filter((merchant) => {
-      const matchesSearch =
-        merchant.name.toLowerCase().includes(search.toLowerCase()) ||
-        merchant.owner.toLowerCase().includes(search.toLowerCase()) ||
-        merchant.city.toLowerCase().includes(search.toLowerCase());
-
-      return (
-        matchesSearch &&
-        (!category || merchant.category === category) &&
-        (!city || merchant.city === city) &&
-        (!status || merchant.status === status)
-      );
-    });
-  }, [merchants, search, category, city, status]);
-
-  // Statistics
-  const activeCount = merchants.filter((merchant) => merchant.status === 'Active').length;
-
-  const inactiveCount = merchants.filter((merchant) => merchant.status === 'Inactive').length;
-
-  // Pagination
-  const totalPages = Math.max(1, Math.ceil(filteredMerchants.length / pageSize));
-
-  const visibleMerchants = filteredMerchants.slice((page - 1) * pageSize, page * pageSize);
-
-  // Reset page if filtering reduces the number of pages
-  useEffect(() => {
-    setPage((current) => Math.min(current, totalPages));
-  }, [totalPages]);
+  const activeCount = stats.active ?? 0;
+  const inactiveCount = (stats.inactive ?? 0) + (stats.suspended ?? 0);
+  const visibleMerchants = merchants;
 
   // Handle form inputs
   const handleChange = (e) => {
@@ -294,7 +328,7 @@ function Merchants() {
       businessType: formData.category,
       city: formData.city.trim(),
       commissionRate: commission,
-      status: formData.status.toUpperCase(),
+      status: formData.status.toLowerCase(),
     };
 
     try {
@@ -422,7 +456,7 @@ function Merchants() {
           iconClassName=""
           contentClassName="merchant-stat-info"
           label="Total Merchants"
-          value={merchants.length}
+          value={stats.total ?? merchants.length}
         />
         <StatCard
           className="merchant-stat-card"
@@ -471,7 +505,7 @@ function Merchants() {
           <FilterDropdown
             placeholder="Category"
             value={category}
-            options={[...new Set(merchants.map((merchant) => merchant.category).filter(Boolean))]}
+            options={CATEGORIES}
             onChange={(value) => {
               setCategory(value);
               setPage(1);
@@ -481,7 +515,7 @@ function Merchants() {
           <FilterDropdown
             placeholder="City"
             value={city}
-            options={[...new Set(merchants.map((merchant) => merchant.city).filter(Boolean))]}
+            options={CITIES}
             onChange={(value) => {
               setCity(value);
               setPage(1);
@@ -566,7 +600,7 @@ function Merchants() {
           page={page}
           totalPages={totalPages}
           onPageChange={setPage}
-          summary={`Showing ${filteredMerchants.length === 0 ? 0 : (page - 1) * pageSize + 1}-${Math.min(page * pageSize, filteredMerchants.length)} of ${filteredMerchants.length} merchants`}
+          summary={`Showing ${totalMerchants === 0 ? 0 : (page - 1) * pageSize + 1}-${Math.min(page * pageSize, totalMerchants)} of ${totalMerchants.toLocaleString('en-IN')} merchants`}
         />
       </section>
 
@@ -628,27 +662,25 @@ function Merchants() {
                     required
                   >
                     <option value="">Select category</option>
-                    <option value="Grocery">Grocery</option>
-                    <option value="Electronics">Electronics</option>
-                    <option value="Fashion">Fashion</option>
-                    <option value="Home & Living">Home & Living</option>
-                    <option value="Books">Books</option>
-                    <option value="Food & Beverage">Food & Beverage</option>
-                    <option value="Pharmacy">Pharmacy</option>
-                    <option value="Sports & Fitness">Sports & Fitness</option>
+                    {CATEGORIES.map((item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    ))}
                     <option value="Other">Other</option>
                   </select>
                 </div>
 
                 <div className="form-group">
                   <label>City *</label>
-                  <input
-                    name="city"
-                    value={formData.city}
-                    onChange={handleChange}
-                    placeholder="Enter city"
-                    required
-                  />
+                  <select name="city" value={formData.city} onChange={handleChange} required>
+                    <option value="">Select city</option>
+                    {CITIES.map((item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 <div className="form-group">

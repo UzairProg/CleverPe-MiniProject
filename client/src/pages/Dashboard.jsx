@@ -29,7 +29,7 @@ const ranges = [
   { key: 'month', label: 'This Month' },
 ];
 
-const formatCurrency = (value) => `₹${Number(value || 0).toLocaleString('en-IN')}`;
+const formatCurrency = (value) => `₹${Math.round(Number(value || 0)).toLocaleString('en-IN')}`;
 
 const unwrapResponse = (response) => {
   if (response?.success === true && Object.prototype.hasOwnProperty.call(response, 'data')) {
@@ -299,7 +299,7 @@ function Dashboard() {
         </div>
 
         <div className="dashboard-panel">
-          <h3>Sales By city</h3>
+          <h4>City Sales Map</h4>
           <SalesMap mapImage={mapImage} loading={loading} />
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   Download,
   Pencil,
@@ -8,11 +8,9 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
-import ConfirmDialog from '../components/common/ConfirmDialog';
 import Button from '../components/common/Button';
 import DataTable from '../components/common/DataTable';
 import FilterDropdown from '../components/common/FilterDropdown';
-import Modal from '../components/common/Modal';
 import Pagination from '../components/common/Pagination';
 import SearchBar from '../components/common/SearchBar';
 import StatCard from '../components/common/StatCard';
@@ -30,8 +28,26 @@ import './Customers.css';
 const SHOW_DEMO_CUSTOMERS = import.meta.env.VITE_SHOW_DEMO_CUSTOMERS !== 'false';
 const PAGE_SIZE = 10;
 
+const INDIAN_CITIES = [
+  'Mumbai',
+  'Delhi',
+  'Bengaluru',
+  'Hyderabad',
+  'Pune',
+  'Chennai',
+  'Kolkata',
+  'Ahmedabad',
+  'Jaipur',
+  'Surat',
+  'Lucknow',
+  'Kochi',
+  'Chandigarh',
+  'Indore',
+  'Nagpur',
+];
+
 const toNumber = (value) => Number(String(value ?? 0).replace(/[^\d.-]/g, '')) || 0;
-const currency = (value) => `₹${toNumber(value).toLocaleString('en-IN')}`;
+const currency = (value) => `₹${Math.round(toNumber(value)).toLocaleString('en-IN')}`;
 const dateLabel = (value) => {
   if (!value) return '—';
   const date = new Date(value);
@@ -47,10 +63,13 @@ function Customers() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [city, setCity] = useState('');
   const [joinedRange, setJoinedRange] = useState('all');
   const [sortBy, setSortBy] = useState('spent');
   const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalCustomers, setTotalCustomers] = useState(0);
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [editingCustomer, setEditingCustomer] = useState(null);
   const [editForm, setEditForm] = useState({ name: '', email: '', phone: '', city: '' });
@@ -63,12 +82,25 @@ function Customers() {
   const [ordersLoading, setOrdersLoading] = useState(false);
   const [historyError, setHistoryError] = useState('');
 
+  // Debounce free-text search so we don't hit the API on every keystroke
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search.trim()), 350);
+    return () => clearTimeout(timer);
+  }, [search]);
+
   const fetchCustomers = useCallback(async () => {
     setLoading(true);
     setError('');
 
     try {
-      const response = await getCustomers();
+      const response = await getCustomers({
+        page,
+        limit: PAGE_SIZE,
+        q: debouncedSearch || undefined,
+        city: city || undefined,
+        joinedRange: joinedRange !== 'all' ? joinedRange : undefined,
+        sortBy,
+      });
       const result = response?.success ? response.data : response;
       const rows = Array.isArray(result)
         ? result
@@ -88,8 +120,10 @@ function Customers() {
         isDemo: false,
       }));
 
-      setCustomers([...(SHOW_DEMO_CUSTOMERS ? customerDemoData : []), ...liveCustomers]);
-      setSummary(result?.summary ?? result?.stats ?? null);
+      setCustomers(SHOW_DEMO_CUSTOMERS && liveCustomers.length === 0 && page === 1 ? customerDemoData : liveCustomers);
+      setSummary(response?.meta?.summary ?? result?.summary ?? result?.stats ?? null);
+      setTotalPages(Math.max(1, response?.meta?.totalPages ?? 1));
+      setTotalCustomers(response?.meta?.total ?? liveCustomers.length);
     } catch (fetchError) {
       console.error('Fetch customers error:', fetchError);
       setError(fetchError.response?.data?.message || 'Unable to load customers.');
@@ -98,53 +132,24 @@ function Customers() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [page, debouncedSearch, city, joinedRange, sortBy]);
 
   useEffect(() => {
     fetchCustomers();
   }, [fetchCustomers]);
 
-  const cities = [...new Set(customers.map((customer) => customer.city).filter(Boolean))].sort();
+  const cities = INDIAN_CITIES;
 
-  const filteredCustomers = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    const cutoff = new Date();
-    if (joinedRange !== 'all') cutoff.setDate(cutoff.getDate() - Number(joinedRange));
-
-    return customers
-      .filter((customer) => {
-        const matchesQuery =
-          !query ||
-          [customer.name, customer.email, customer.phone].some((value) =>
-            value.toLowerCase().includes(query)
-          );
-        const joined = new Date(customer.joinedDate);
-        const matchesDate =
-          joinedRange === 'all' || (!Number.isNaN(joined.getTime()) && joined >= cutoff);
-        return matchesQuery && (!city || customer.city === city) && matchesDate;
-      })
-      .sort((a, b) => {
-        if (sortBy === 'orders') return b.totalOrders - a.totalOrders;
-        if (sortBy === 'joined') return new Date(b.joinedDate) - new Date(a.joinedDate);
-        return b.totalSpent - a.totalSpent;
-      });
-  }, [customers, search, city, joinedRange, sortBy]);
-
-  const totalPages = Math.max(1, Math.ceil(filteredCustomers.length / PAGE_SIZE));
-  const visibleCustomers = filteredCustomers.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const visibleCustomers = customers;
   const totals =
     summary ??
     (SHOW_DEMO_CUSTOMERS && error
       ? customerDemoSummary
       : {
-          totalCustomers: customers.length,
+          totalCustomers,
           totalOrders: customers.reduce((sum, customer) => sum + customer.totalOrders, 0),
           totalSpent: customers.reduce((sum, customer) => sum + customer.totalSpent, 0),
         });
-
-  useEffect(() => {
-    setPage((current) => Math.min(current, totalPages));
-  }, [totalPages]);
 
   const openEditCustomer = (customer) => {
     setEditingCustomer(customer);
@@ -209,6 +214,7 @@ function Customers() {
       setCustomers((previous) =>
         previous.filter((item) => item.id !== customerToDelete.id)
       );
+      setTotalCustomers((current) => Math.max(0, current - 1));
       setCustomerToDelete(null);
       showSuccess({
         title: 'Customer Deleted Successfully!',
@@ -256,7 +262,7 @@ function Customers() {
       }
 
       const headings = ['Customer', 'Email', 'Phone', 'City', 'Joined Date', 'Total Orders', 'Total Spent'];
-      const rows = filteredCustomers.map((customer) => [
+      const rows = customers.map((customer) => [
         customer.name,
         customer.email,
         customer.phone,
@@ -439,7 +445,7 @@ function Customers() {
           page={page}
           totalPages={totalPages}
           onPageChange={setPage}
-          summary={`Showing ${filteredCustomers.length ? (page - 1) * PAGE_SIZE + 1 : 0}-${Math.min(page * PAGE_SIZE, filteredCustomers.length)} of ${filteredCustomers.length.toLocaleString('en-IN')} customers`}
+          summary={`Showing ${totalCustomers ? (page - 1) * PAGE_SIZE + 1 : 0}-${Math.min(page * PAGE_SIZE, totalCustomers)} of ${totalCustomers.toLocaleString('en-IN')} customers`}
         />
       </section>
 
