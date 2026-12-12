@@ -62,27 +62,27 @@ export default function Notifications() {
     <div className="notes">
       <header className="notes-row">
         <div><h1>Notifications</h1><p>Stay updated on merchant activity, orders, settlements, and system alerts.</p></div>
-        <Button disabled={!unread} onClick={() => mark()}>Mark All as Read</Button>
+        <Button className="notes-primary" disabled={!unread} onClick={() => mark()}>Mark All as Read</Button>
       </header>
-      {demo && <p>Showing sample notifications.</p>}
-      {error && <p role="alert">{error}</p>}
+      {demo && <p className="notes-notice">Showing sample notifications.</p>}
+      {error && <p role="alert" className="notes-error">{error}</p>}
 
       <div className="notes-stats">
         {[['Total Notifications', items.length], ['Unread Alerts', unread], ['Settlement & System', items.filter((n) => n.type === 'System').length]].map(([label, value]) => (
-          <div className="notes-card" key={label}>{label}<strong>{value}</strong></div>
+          <div className="notes-card" key={label}><span>{label}</span><strong>{value}</strong></div>
         ))}
       </div>
 
       <div className="notes-row">
-        <div className="notes-row">
+        <div className="notes-filters">
           {FILTERS.map((f) => (
             <button key={f} type="button" className={f === filter ? 'active' : ''} onClick={() => { setFilter(f); setPage(1); }}>{f}</button>
           ))}
         </div>
-        <SearchBar placeholder="Search notifications..." value={search} onChange={(v) => { setSearch(v); setPage(1); }} />
+        <SearchBar className="notes-search" placeholder="Search notifications..." value={search} onChange={(v) => { setSearch(v); setPage(1); }} />
       </div>
 
-      <ul className="notes-card">
+      <ul className="notes-card notes-list">
         {shown.slice((current - 1) * SIZE, current * SIZE).map((n) => (
           <li key={n.id} className="notes-row">
             <div>
@@ -98,7 +98,7 @@ export default function Notifications() {
         {!shown.length && <li>{loading ? 'Loading notifications...' : 'No notifications found.'}</li>}
       </ul>
 
-      <div className="notes-row">
+      <div className="notes-pagination">
         <small>{shown.length} notifications, page {current} of {pages}</small>
         <div className="notes-row">
           <button type="button" disabled={current === 1} onClick={() => setPage(current - 1)}>Previous</button>

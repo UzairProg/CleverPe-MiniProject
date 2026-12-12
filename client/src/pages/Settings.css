@@ -1,11 +1,64 @@
-.settings { max-width: 720px; color: #1f1633; }
-.settings h1, .settings p { margin: 0; }
-.settings-card { background: #fff; border: 1px solid #e8defa; border-radius: 12px; padding: 20px; margin-top: 16px; }
-.settings h2 { margin: 0 0 12px; font-size: 18px; }
-.settings dl { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin: 0; }
-.settings dl div { border: 1px solid #f0e9fc; background: #fbf8ff; border-radius: 8px; padding: 12px; }
-.settings dt { font-size: 12px; }
-.settings dd { margin: 4px 0 0; font-weight: 600; }
-.settings-session { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.settings-session strong { display: block; font-size: 18px; }
-.settings button { font: inherit; padding: 9px 20px; border: 0; border-radius: 8px; background: #fee2e2; color: #991b1b; cursor: pointer; }
+.settings {
+  display: flex;
+  min-width: 0;
+  min-height: 100%;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  background: #f6f0ff;
+  color: #241936;
+}
+.settings h1, .settings h2, .settings p { margin: 0; }
+.settings h1 { font-size: 22px; }
+.settings > p { margin-top: -12px; color: #7a6f90; font-size: 12px; }
+
+.settings-card {
+  max-width: 720px;
+  padding: 16px;
+  border: 1px solid #e9defa;
+  border-radius: 12px;
+  background: #fff;
+}
+.settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f0ecf3;
+}
+.settings h2 { font-size: 15px; }
+
+.settings-badge {
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: #f3eaff;
+  color: #6323a9;
+  font-size: 9px;
+  font-weight: 600;
+}
+.settings-badge.on { background: #e2f8e9; color: #24904b; }
+
+.settings dl { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin: 0; }
+.settings dl div { padding: 10px 12px; border: 1px solid #e9defa; border-radius: 8px; background: #fcfaff; }
+.settings dt { color: #7a6f90; font-size: 10px; }
+.settings dd { margin: 4px 0 0; color: #393342; font-size: 12px; font-weight: 600; }
+
+.settings-session { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #7a6f90; font-size: 10px; }
+.settings-session strong { display: block; margin-top: 2px; color: #302a38; font-size: 16px; }
+.settings-session strong.on { color: #24904b; }
+
+.settings button {
+  height: 36px;
+  padding: 0 18px;
+  border: 1px solid #ffd0cc;
+  border-radius: 7px;
+  background: #ffe9e8;
+  color: #c94747;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.settings button:hover { filter: brightness(0.96); }

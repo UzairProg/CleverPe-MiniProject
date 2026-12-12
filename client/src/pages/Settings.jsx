@@ -30,7 +30,10 @@ export default function Settings() {
       <p>Manage your account and application preferences.</p>
 
       <section className="settings-card">
-        <h2>Profile Information</h2>
+        <div className="settings-head">
+          <h2>Profile Information</h2>
+          <span className={`settings-badge ${status === 'Active' ? 'on' : ''}`}>{status}</span>
+        </div>
         <dl>
           {details.map(([label, value]) => (
             <div key={label}>
@@ -44,7 +47,7 @@ export default function Settings() {
       <section className="settings-card settings-session">
         <div>
           Session Status
-          <strong>{user ? 'Active' : 'Not signed in'}</strong>
+          <strong className={user ? 'on' : ''}>{user ? 'Active' : 'Not signed in'}</strong>
         </div>
         <button type="button" onClick={handleLogout}>Logout</button>
       </section>

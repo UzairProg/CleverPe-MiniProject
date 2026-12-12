@@ -88,14 +88,14 @@ export default function Reports() {
       <header className="reports-bar">
         <div><h1>Report &amp; Analytics</h1><p>View and manage merchant settlement information.</p></div>
         <div className="reports-bar">
-          <Button disabled={waiting} onClick={() => exportFile(downloadSettlementPDF)}>Export PDF</Button>
-          <Button disabled={waiting} onClick={() => exportFile(downloadSettlementExcel)}>Export Excel</Button>
+          <Button className="reports-export" disabled={waiting} onClick={() => exportFile(downloadSettlementPDF)}>Export PDF</Button>
+          <Button className="reports-export" disabled={waiting} onClick={() => exportFile(downloadSettlementExcel)}>Export Excel</Button>
         </div>
       </header>
 
       <div className="reports-bar">
-        <SearchBar placeholder="Search by merchant name..." value={search} onChange={setSearch} />
-        <div className="reports-bar">
+        <SearchBar className="reports-search" placeholder="Search by merchant name..." value={search} onChange={setSearch} />
+        <div className="reports-ranges">
           {RANGES.map(([value, label]) => (
             <button key={value} type="button" className={range === value ? 'active' : ''} onClick={() => selectRange(value)}>{label}</button>
           ))}
@@ -109,7 +109,7 @@ export default function Reports() {
           <button type="submit" className="active">Apply Range</button>
         </form>
       )}
-      {demo && <p>Showing sample figures (they do not change with the date range).</p>}
+      {demo && <p className="reports-notice">Showing sample figures (they do not change with the date range).</p>}
       {error && <p role="alert" className="reports-error">{error}</p>}
 
       <div className="reports-stats">
