@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Download, Eye, Pencil, Trash2, X } from 'lucide-react';
 import Button from '../components/common/Button';
 import DataTable from '../components/common/DataTable';
 import FilterDropdown from '../components/common/FilterDropdown';
 import Pagination from '../components/common/Pagination';
 import SearchBar from '../components/common/SearchBar';
-import { deleteOrder, getOrders, updateOrder } from '../services/orderService';
+import { deleteOrder, exportOrders, getOrders, updateOrder } from '../services/orderService';
+import { getMerchants } from '../services/merchantService';
 import dashboardDemoData from '../data/dashboardDemoData';
 import { useSuccessModal } from '../context/SuccessModalContext';
 import './Orders.css';
@@ -13,7 +14,8 @@ import './Orders.css';
 const SHOW_DEMO_ORDERS = import.meta.env.VITE_SHOW_DEMO_ORDERS !== 'false';
 const PAGE_SIZE = 10;
 const ORDER_STATUSES = ['Placed', 'Confirmed', 'Delivered', 'Cancelled', 'Refunded'];
-const PAYMENT_METHODS = ['UPI', 'Card', 'COD', 'Netbanking'];
+const PAYMENT_METHODS = ['UPI', 'Card', 'EMI', 'Netbanking', 'Wallet', 'COD'];
+const MERCHANT_OPTIONS_LIMIT = 100;
 
 const demoOrders = dashboardDemoData.recentOrders.map((order, index) => ({
   ...order,
@@ -31,7 +33,7 @@ const demoOrders = dashboardDemoData.recentOrders.map((order, index) => ({
 
 function formatCurrency(value) {
   const amount = Number(String(value ?? 0).replace(/[^\d.-]/g, '')) || 0;
-  return `₹${amount.toLocaleString('en-IN')}`;
+  return `₹${Math.round(amount).toLocaleString('en-IN')}`;
 }
 
 function formatDate(value) {
@@ -83,10 +85,14 @@ function Orders() {
   const [error, setError] = useState('');
   const [usingDemoOrders, setUsingDemoOrders] = useState(false);
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [merchantFilter, setMerchantFilter] = useState('');
   const [dateFilter, setDateFilter] = useState('');
   const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalOrders, setTotalOrders] = useState(0);
+  const [merchantOptions, setMerchantOptions] = useState([]);
   const [viewingOrder, setViewingOrder] = useState(null);
   const [editingOrder, setEditingOrder] = useState(null);
   const [editStatus, setEditStatus] = useState('');
@@ -97,10 +103,50 @@ function Orders() {
   const [deleteError, setDeleteError] = useState('');
   const [deleting, setDeleting] = useState(false);
 
+  // Debounce free-text search so we don't hit the API on every keystroke
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search.trim()), 350);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  // Load the merchant list once for the filter dropdown
+  useEffect(() => {
+    async function loadMerchantOptions() {
+      try {
+        const response = await getMerchants({ limit: MERCHANT_OPTIONS_LIMIT, sort: 'businessName:asc' });
+        const rows = Array.isArray(response) ? response : (response.data ?? []);
+        if (Array.isArray(rows)) {
+          setMerchantOptions(
+            rows.map((m) => ({ value: m._id ?? m.id, label: m.businessName ?? m.name }))
+          );
+        }
+      } catch (err) {
+        console.error('Load merchant options error:', err);
+      }
+    }
+    loadMerchantOptions();
+  }, []);
+
   useEffect(() => {
     async function loadOrders() {
+      setLoading(true);
       try {
-        const response = await getOrders();
+        const fromDate = dateFilter
+          ? (() => {
+              const d = new Date();
+              d.setDate(d.getDate() - Number(dateFilter));
+              return d.toISOString().slice(0, 10);
+            })()
+          : undefined;
+
+        const response = await getOrders({
+          page,
+          limit: PAGE_SIZE,
+          q: debouncedSearch || undefined,
+          status: statusFilter || undefined,
+          merchant: merchantFilter || undefined,
+          from: fromDate,
+        });
         const result = response?.success ? response.data : response;
         const rows = Array.isArray(result)
           ? result
@@ -112,10 +158,16 @@ function Orders() {
             []);
         if (!Array.isArray(rows)) throw new Error('Invalid orders response from server.');
         setOrders(rows.map((order, index) => formatOrder(order, index)));
+        setTotalPages(Math.max(1, response?.meta?.totalPages ?? 1));
+        setTotalOrders(response?.meta?.total ?? rows.length);
+        setUsingDemoOrders(false);
+        setError('');
       } catch (loadError) {
         console.error('Load orders error:', loadError);
         if (SHOW_DEMO_ORDERS) {
           setOrders(demoOrders.map((order, index) => formatOrder(order, index, true)));
+          setTotalPages(1);
+          setTotalOrders(demoOrders.length);
           setUsingDemoOrders(true);
         } else {
           setError(loadError.response?.data?.message || 'Unable to load orders.');
@@ -126,38 +178,9 @@ function Orders() {
     }
 
     loadOrders();
-  }, []);
+  }, [page, debouncedSearch, statusFilter, merchantFilter, dateFilter]);
 
-  const merchants = [...new Set(orders.map((order) => order.merchantName))].sort();
-  const filteredOrders = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    const cutoff = new Date();
-    if (dateFilter) cutoff.setDate(cutoff.getDate() - Number(dateFilter));
-
-    return orders.filter((order) => {
-      const matchesSearch =
-        !query ||
-        [order.orderNumber, order.customerName, order.merchantName].some((value) =>
-          String(value).toLowerCase().includes(query)
-        );
-      const orderDate = new Date(order.date);
-      const matchesDate =
-        !dateFilter || (!Number.isNaN(orderDate.getTime()) && orderDate >= cutoff);
-      return (
-        matchesSearch &&
-        (!statusFilter || order.status === statusFilter) &&
-        (!merchantFilter || order.merchantName === merchantFilter) &&
-        matchesDate
-      );
-    });
-  }, [orders, search, statusFilter, merchantFilter, dateFilter]);
-
-  const totalPages = Math.max(1, Math.ceil(filteredOrders.length / PAGE_SIZE));
-  const pageOrders = filteredOrders.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-
-  useEffect(() => {
-    setPage((current) => Math.min(current, totalPages));
-  }, [totalPages]);
+  const pageOrders = orders;
 
   function openEdit(order) {
     setEditingOrder(order);
@@ -198,6 +221,7 @@ function Orders() {
     try {
       if (!deletingOrder.isDemo) await deleteOrder(deletingOrder.id);
       setOrders((current) => current.filter((order) => order.id !== deletingOrder.id));
+      setTotalOrders((current) => Math.max(0, current - 1));
       setDeletingOrder(null);
       showSuccess({
         title: 'Order Deleted Successfully!',
@@ -212,34 +236,57 @@ function Orders() {
     }
   }
 
-  function exportCsv() {
-    const headings = [
-      'Order Number',
-      'Customer',
-      'Merchant',
-      'Amount',
-      'Payment Method',
-      'Status',
-      'Order Date',
-    ];
-    const rows = filteredOrders.map((order) => [
-      order.orderNumber,
-      order.customerName,
-      order.merchantName,
-      order.amount,
-      order.paymentMethod,
-      order.status,
-      formatDate(order.date),
-    ]);
-    const csv = [headings, ...rows]
-      .map((row) => row.map((value) => `"${String(value ?? '').replace(/"/g, '""')}"`).join(','))
-      .join('\r\n');
-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'orders.csv';
-    link.click();
-    URL.revokeObjectURL(url);
+  async function exportCsv() {
+    if (usingDemoOrders) {
+      const headings = [
+        'Order Number',
+        'Customer',
+        'Merchant',
+        'Amount',
+        'Payment Method',
+        'Status',
+        'Order Date',
+      ];
+      const rows = orders.map((order) => [
+        order.orderNumber,
+        order.customerName,
+        order.merchantName,
+        order.amount,
+        order.paymentMethod,
+        order.status,
+        formatDate(order.date),
+      ]);
+      const csv = [headings, ...rows]
+        .map((row) => row.map((value) => `"${String(value ?? '').replace(/"/g, '""')}"`).join(','))
+        .join('\r\n');
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'orders.csv';
+      link.click();
+      URL.revokeObjectURL(url);
+      return;
+    }
+
+    try {
+      const fromDate = dateFilter
+        ? (() => {
+            const d = new Date();
+            d.setDate(d.getDate() - Number(dateFilter));
+            return d.toISOString().slice(0, 10);
+          })()
+        : undefined;
+
+      await exportOrders({
+        q: debouncedSearch || undefined,
+        status: statusFilter || undefined,
+        merchant: merchantFilter || undefined,
+        from: fromDate,
+      });
+    } catch (exportError) {
+      console.error('Export orders error:', exportError);
+      setError(exportError.response?.data?.message || 'Unable to export orders.');
+    }
   }
 
   return (
@@ -285,7 +332,7 @@ function Orders() {
             ariaLabel="Filter by merchant"
             value={merchantFilter}
             placeholder="Merchant"
-            options={merchants}
+            options={merchantOptions}
             onChange={(value) => {
               setMerchantFilter(value);
               setPage(1);
@@ -373,7 +420,7 @@ function Orders() {
           page={page}
           totalPages={totalPages}
           onPageChange={setPage}
-          summary={`Showing ${filteredOrders.length ? (page - 1) * PAGE_SIZE + 1 : 0}-${Math.min(page * PAGE_SIZE, filteredOrders.length)} of ${filteredOrders.length} orders`}
+          summary={`Showing ${totalOrders ? (page - 1) * PAGE_SIZE + 1 : 0}-${Math.min(page * PAGE_SIZE, totalOrders)} of ${totalOrders.toLocaleString('en-IN')} orders`}
         />
       </section>
 

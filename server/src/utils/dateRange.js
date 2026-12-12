@@ -65,4 +65,18 @@ export function getISTDateRange(range = 'week', from, to) {
   };
 }
 
+/**
+ * Return IST start/end Dates covering the last `days` calendar days (inclusive of today).
+ */
+export function getISTLastNDaysRange(days = 30) {
+  const endIST = nowIST().endOf('day');
+  const startIST = endIST.subtract(Math.max(1, days) - 1, 'day').startOf('day');
+  return {
+    start: startIST.toDate(),
+    end: endIST.toDate(),
+    startIST,
+    endIST,
+  };
+}
+
 export { dayjs };

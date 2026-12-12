@@ -57,6 +57,8 @@ export function errorHandler(err, _req, res, _next) {
     res,
     500,
     'INTERNAL_SERVER_ERROR',
-    env.NODE_ENV === 'production' ? 'An unexpected error occurred' : err?.message || 'Internal error'
+    env.NODE_ENV === 'production'
+      ? 'An unexpected error occurred'
+      : err?.message || 'Internal error'
   );
 }
