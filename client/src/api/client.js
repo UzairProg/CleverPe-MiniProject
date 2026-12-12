@@ -42,7 +42,9 @@ export const refreshSession = () => {
 };
 
 const isAuthRequest = (url = '') =>
-  /^\/?auth\/(login|refresh|logout)(\/|$)/.test(String(url).split('?')[0]);
+  /^\/?auth\/(login|refresh|logout|forgot-password|reset-password)(\/|$)/.test(
+    String(url).split('?')[0]
+  );
 
 api.interceptors.request.use((config) => {
   const token = getAccessToken();
