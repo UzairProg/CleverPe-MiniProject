@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import { Check } from 'lucide-react';
 import Button from '../components/common/Button';
 import DataTable from '../components/common/DataTable';
+import Pagination from '../components/common/Pagination';
 import SearchBar from '../components/common/SearchBar';
 import { downloadSettlementExcel, downloadSettlementPDF, getSettlements } from '../services/reportService';
 import './Reports.css';
 
+const PAGE_SIZE = 10;
 const RANGES = [['today', 'Today'], ['week', 'This Week'], ['month', 'This Month'], ['custom', 'Custom Date Range']];
 
 // name, gross, refunds, commission, gst, gateway fee, status
@@ -27,7 +29,7 @@ const COLUMNS = [
   ['commission', 'Commission'], ['gst', 'GST'], ['gatewayFee', 'Gateway Fee'], ['netPayable', 'Net Payable'],
 ];
 
-const money = (n) => `₹${Math.round(Number(n || 0)).toLocaleString('en-IN')}`;
+const money = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 
 export default function Reports() {
   const [range, setRange] = useState('month');
@@ -40,6 +42,7 @@ export default function Reports() {
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState(null);
   const [downloaded, setDownloaded] = useState(null);
+  const [page, setPage] = useState(1);
   const waiting = range === 'custom' && !dates.from;
 
   useEffect(() => {
@@ -64,6 +67,9 @@ export default function Reports() {
   }, [range, dates, waiting]);
 
   const shown = rows.filter((r) => r.merchantName.toLowerCase().includes(search.trim().toLowerCase()));
+  const totalPages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pageRows = shown.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
   const total = Object.fromEntries(COLUMNS.map(([key]) => [key, shown.reduce((sum, r) => sum + Number(r[key] || 0), 0)]));
   const share = (n) => (total.gross ? (n / total.gross) * 100 : 0);
   const slices = [
@@ -75,6 +81,8 @@ export default function Reports() {
   let end = 0;
   const donut = slices.map(([, value, color]) => `${color} ${end}% ${(end += share(value))}%`).join(', ');
   const highest = Math.max(1, ...shown.map((r) => r.netPayable));
+
+  useEffect(() => { setPage(1); }, [search, range, dates]);
 
   const selectRange = (value) => {
     setRange(value);
@@ -155,7 +163,7 @@ export default function Reports() {
         loadingMessage="Loading report..."
         emptyMessage={waiting ? 'Choose both dates, then apply the range.' : 'No settlements found.'}
         columns={['Merchant Name', ...COLUMNS.map(([, label]) => label), 'Settlement Status', 'Actions'].map((header) => ({ header }))}
-        rows={shown.length ? [...shown, { merchantName: 'Total', ...total, isTotal: true }] : []}
+        rows={shown.length ? [...pageRows, { merchantName: 'Total', ...total, isTotal: true }] : []}
         rowKey={(r) => r.merchantName}
         renderRow={(r) => (
           <>
@@ -166,6 +174,18 @@ export default function Reports() {
           </>
         )}
       />
+
+      {shown.length > 0 && (
+        <Pagination
+          className="reports-pagination"
+          buttonsClassName=""
+          currentPageClassName=""
+          page={currentPage}
+          totalPages={totalPages}
+          onPageChange={setPage}
+          summary={`Showing ${(currentPage - 1) * PAGE_SIZE + 1}-${Math.min(currentPage * PAGE_SIZE, shown.length)} of ${shown.length} merchants`}
+        />
+      )}
 
       {downloaded && (
         <div className="reports-overlay" onClick={() => setDownloaded(null)}>
