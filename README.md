@@ -8,7 +8,7 @@ Admin dashboard for a payments/checkout platform to manage **merchants**, **cust
 ## Tech Stack
 
 - **Backend (`server/`)**: Node.js 20 (ESM), Express, MongoDB + Mongoose, Zod, JWT (`httpOnly` refresh cookies + short-lived access tokens), bcrypt, Day.js (`Asia/Kolkata`), ExcelJS, Vitest
-- **Frontend (`client/`)**: React 18, Vite, Tailwind CSS, shadcn/ui, TanStack Query, React Router, Recharts, Axios
+- **Frontend (`client/`)**: React 19, Vite, CSS, React Router, Recharts, Axios, Lucide React
 - **Docs (`docs/`)**: API documentation, architecture notes, Postman collection
 
 ---
@@ -17,13 +17,13 @@ Admin dashboard for a payments/checkout platform to manage **merchants**, **cust
 
 ```text
 CleverPe_MiniProject/
-├── client/                 # React 18 + Vite + Tailwind + shadcn/ui
+├── client/                 # React 19 + Vite 
 │   ├── public/
 │   └── src/
 │       ├── api/            # Axios client & feature API modules
 │       ├── components/     # common/, layout/, ui/
 │       ├── context/        # AuthContext, DateRangeContext
-│       ├── hooks/          # TanStack Query hooks
+│       ├── hooks/          # useAuth hook
 │       ├── lib/            # Formatters (INR, IST) & utilities
 │       ├── pages/          # Route pages
 │       └── routes/         # React Router configuration
@@ -77,6 +77,14 @@ npm run dev
 Verify the server is running:
 ```bash
 curl http://localhost:5000/api/health
+```
+### 2. Frontend Setup
+
+```bash
+cd client
+cp .env.example .env
+npm install
+npm run dev
 ```
 
 ### 2. Environment Variables (`server/.env`)
