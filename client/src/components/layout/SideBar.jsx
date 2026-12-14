@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import { LayoutDashboard, Store, Users, ShoppingBag, FileText, Bell, Settings } from 'lucide-react';
 
-import './Sidebar.css';
+import './SideBar.css';
 
 function Sidebar() {
   const menuItems = [
